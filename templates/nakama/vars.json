@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "NAKAMA_SECRETS_KEY": "base64:32"
+  },
+  "derived": {}
+}

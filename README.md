@@ -60,9 +60,9 @@ Every template's `REPORT.md` carries its badges. A badge only counts while the t
 <!-- status:start -->
 | | |
 |---|---|
-| ✅ **verified** (`haloy validate-config` passes) | 601 / 602 |
-| 🟢 **tested** (deployed, healthy, answers requests) | 5 / 602 |
-| 🧩 **translation** | 387 clean, 168 with workarounds, 47 need a human |
+| ✅ **verified** (`haloy validate-config` passes) | 593 / 622 |
+| 🟢 **tested** (deployed, healthy, answers requests) | 5 / 622 |
+| 🧩 **translation** | 396 clean, 173 with workarounds, 53 need a human |
 
 | 🟢 Tested | What was checked | Arch | Date |
 |---|---|---|---|

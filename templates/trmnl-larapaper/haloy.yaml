@@ -2,7 +2,7 @@ name: trmnl-larapaper
 server: localhost
 targets:
   trmnl-larapaper:
-    image: ghcr.io/usetrmnl/larapaper:0.45.0
+    image: ghcr.io/usetrmnl/larapaper:0.46.0
     port: "8080"
     domains:
       - domain: app.example.com

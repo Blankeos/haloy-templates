@@ -1,0 +1,17 @@
+name: satgas
+server: localhost
+targets:
+  satgas:
+    image: ghcr.io/zeative/satgas:0.1.13
+    port: "4317"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SATGAS_PUBLIC_URL
+        value: https://app.example.com
+      - name: SATGAS_TOKEN
+        from:
+          env: SIGN_IN_TOKEN
+    volumes:
+      - satgas-satgas-data:/data
+      - satgas-satgas-home:/home/node
