@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "API_KEY": "password:48",
+    "POSTGRES_PASSWORD": "password:32"
+  },
+  "derived": {
+    "ALMOG_EVOLUTION_API__DATABASE_CONNECTION_URI": "postgresql://evolution:${POSTGRES_PASSWORD}@almog-evolution-api-postgres:5432/evolution_api?schema=evolution_api"
+  }
+}

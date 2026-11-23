@@ -1,5 +1,10 @@
 [
  {
+  "id": "2fauth",
+  "status": "ok",
+  "targets": 1
+ },
+ {
   "id": "3dokploy",
   "status": "ok",
   "targets": 1
@@ -78,6 +83,11 @@
   "id": "alltube",
   "status": "ok",
   "targets": 1
+ },
+ {
+  "id": "almog-evolution-api",
+  "status": "manual",
+  "targets": 3
  },
  {
   "id": "ampache",
@@ -285,6 +295,11 @@
   "targets": 2
  },
  {
+  "id": "bookorbit",
+  "status": "manual",
+  "targets": 2
+ },
+ {
   "id": "bookstack",
   "status": "ok",
   "targets": 2
@@ -298,6 +313,11 @@
   "id": "botpress",
   "status": "ok",
   "targets": 2
+ },
+ {
+  "id": "brightbean-studio",
+  "status": "manual",
+  "targets": 4
  },
  {
   "id": "browserless",
@@ -805,6 +825,11 @@
   "targets": 1
  },
  {
+  "id": "emdash",
+  "status": "manual",
+  "targets": 1
+ },
+ {
   "id": "emqx",
   "status": "partial",
   "targets": 1
@@ -865,6 +890,11 @@
   "targets": 1
  },
  {
+  "id": "excaliself",
+  "status": "ok",
+  "targets": 2
+ },
+ {
   "id": "ezbookkeeping",
   "status": "partial",
   "targets": 2
@@ -883,6 +913,11 @@
   "id": "feedbacks",
   "status": "ok",
   "targets": 5
+ },
+ {
+  "id": "ferret",
+  "status": "ok",
+  "targets": 1
  },
  {
   "id": "fider",
@@ -918,6 +953,11 @@
   "id": "firefly-iii",
   "status": "ok",
   "targets": 3
+ },
+ {
+  "id": "fitv-video-starter",
+  "status": "manual",
+  "targets": 1
  },
  {
   "id": "fivem",
@@ -985,6 +1025,11 @@
   "targets": 2
  },
  {
+  "id": "frameleaf",
+  "status": "partial",
+  "targets": 3
+ },
+ {
   "id": "frappe-hr",
   "status": "partial",
   "targets": 14
@@ -998,6 +1043,11 @@
   "id": "frappe-lms",
   "status": "partial",
   "targets": 14
+ },
+ {
+  "id": "freeframe",
+  "status": "partial",
+  "targets": 10
  },
  {
   "id": "freellmapi",
@@ -1215,6 +1265,11 @@
   "targets": 1
  },
  {
+  "id": "homelable",
+  "status": "manual",
+  "targets": 2
+ },
+ {
   "id": "homepage",
   "status": "ok",
   "targets": 1
@@ -1370,6 +1425,11 @@
   "targets": 3
  },
  {
+  "id": "kavel-image-starter",
+  "status": "ok",
+  "targets": 1
+ },
+ {
   "id": "kavita",
   "status": "ok",
   "targets": 1
@@ -1408,6 +1468,11 @@
   "id": "kitchenowl",
   "status": "ok",
   "targets": 2
+ },
+ {
+  "id": "kividb",
+  "status": "partial",
+  "targets": 1
  },
  {
   "id": "kokoro-tts",
@@ -1510,6 +1575,11 @@
   "targets": 1
  },
  {
+  "id": "life-console",
+  "status": "ok",
+  "targets": 2
+ },
+ {
   "id": "limesurvey",
   "status": "ok",
   "targets": 2
@@ -1598,6 +1668,11 @@
   "id": "mailu",
   "status": "ok",
   "targets": 7
+ },
+ {
+  "id": "maily",
+  "status": "ok",
+  "targets": 1
  },
  {
   "id": "maintenant",
@@ -1695,6 +1770,11 @@
   "targets": 1
  },
  {
+  "id": "mikrotik",
+  "status": "manual",
+  "targets": 1
+ },
+ {
   "id": "minepanel",
   "status": "partial",
   "targets": 2
@@ -1723,6 +1803,16 @@
   "id": "moltbot",
   "status": "partial",
   "targets": 1
+ },
+ {
+  "id": "montara-mail",
+  "status": "partial",
+  "targets": 2
+ },
+ {
+  "id": "montara-pass",
+  "status": "ok",
+  "targets": 3
  },
  {
   "id": "morphos",
@@ -1777,6 +1867,11 @@
  {
   "id": "n8n-with-postgres",
   "status": "ok",
+  "targets": 2
+ },
+ {
+  "id": "nakama",
+  "status": "partial",
   "targets": 2
  },
  {
@@ -1847,6 +1942,11 @@
  {
   "id": "ntfy",
   "status": "partial",
+  "targets": 1
+ },
+ {
+  "id": "nyxiontech-pdf-tools",
+  "status": "ok",
   "targets": 1
  },
  {
@@ -1935,9 +2035,19 @@
   "targets": 1
  },
  {
+  "id": "openalgo",
+  "status": "ok",
+  "targets": 1
+ },
+ {
   "id": "openanalytics",
   "status": "ok",
   "targets": 14
+ },
+ {
+  "id": "openbao",
+  "status": "partial",
+  "targets": 1
  },
  {
   "id": "openclaw",
@@ -1958,6 +2068,11 @@
   "id": "opendots",
   "status": "manual",
   "targets": 2
+ },
+ {
+  "id": "openfault",
+  "status": "ok",
+  "targets": 1
  },
  {
   "id": "opengist",
@@ -2043,6 +2158,11 @@
   "id": "orbit",
   "status": "partial",
   "targets": 8
+ },
+ {
+  "id": "orbit-coollabs",
+  "status": "ok",
+  "targets": 1
  },
  {
   "id": "orca-server",
@@ -2450,6 +2570,11 @@
   "targets": 1
  },
  {
+  "id": "satgas",
+  "status": "ok",
+  "targets": 1
+ },
+ {
   "id": "scrutiny",
   "status": "manual",
   "targets": 1
@@ -2695,6 +2820,11 @@
   "targets": 6
  },
  {
+  "id": "terarouter",
+  "status": "ok",
+  "targets": 2
+ },
+ {
   "id": "thingsboard",
   "status": "partial",
   "targets": 3
@@ -2818,6 +2948,11 @@
   "id": "uptimekit",
   "status": "manual",
   "targets": 4
+ },
+ {
+  "id": "uptimy-agent",
+  "status": "ok",
+  "targets": 1
  },
  {
   "id": "usesend",

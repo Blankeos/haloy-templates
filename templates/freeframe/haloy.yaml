@@ -1,0 +1,344 @@
+name: freeframe
+server: localhost
+targets:
+  freeframe-postgres:
+    preset: database
+    image: postgres:15-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: freeframe
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: freeframe
+    volumes:
+      - freeframe-freeframe-postgres-data:/var/lib/postgresql/data
+  freeframe-redis:
+    preset: database
+    image:
+      repository: freeframe-redis
+      tag: latest
+      build_config:
+        context: ./freeframe-redis
+        push: server
+    port: "6379"
+    env:
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+    volumes:
+      - freeframe-freeframe-redis-data:/data
+  freeframe-silo:
+    health_check_path: /minio/health/live
+    preset: service
+    image:
+      repository: freeframe-silo
+      tag: latest
+      build_config:
+        context: ./freeframe-silo
+        push: server
+    port: "9000"
+    env:
+      - name: MINIO_ROOT_USER
+        value: freeframe
+      - name: MINIO_ROOT_PASSWORD
+        from:
+          env: S3_SECRET_KEY
+    volumes:
+      - freeframe-freeframe-silo-data:/data
+  freeframe-api:
+    health_check_path: /health
+    preset: service
+    image:
+      repository: freeframe-api
+      tag: latest
+      build_config:
+        context: ./freeframe-api
+        push: server
+    port: "8000"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: FREEFRAME_API__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: FREEFRAME_API__REDIS_URL
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: S3_STORAGE
+        value: minio
+      - name: S3_ENDPOINT
+        value: http://freeframe-silo:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_ACCESS_KEY
+        value: freeframe
+      - name: S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: S3_BUCKET
+        value: freeframe
+      - name: S3_REGION
+        value: us-east-1
+      - name: MAIL_PROVIDER
+        value: smtp
+      - name: MAIL_FROM_ADDRESS
+        value: noreply@app.example.com
+      - name: MAIL_FROM_NAME
+        value: FreeFrame
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_USE_TLS
+        value: "true"
+      - name: API_WORKERS
+        value: "4"
+      - name: TRANSCODING_CONCURRENCY
+        value: "2"
+      - name: TRANSCODER_QUALITIES
+        value: 1080p,720p,360p
+      - name: TRANSCODER_SOURCE_COPY
+        value: "false"
+      - name: DISABLE_DOCS
+        value: "true"
+  freeframe-worker:
+    preset: service
+    image:
+      repository: freeframe-worker
+      tag: latest
+      build_config:
+        context: ./freeframe-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: FREEFRAME_WORKER__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: FREEFRAME_WORKER__REDIS_URL
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: S3_STORAGE
+        value: minio
+      - name: S3_ENDPOINT
+        value: http://freeframe-silo:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_ACCESS_KEY
+        value: freeframe
+      - name: S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: S3_BUCKET
+        value: freeframe
+      - name: S3_REGION
+        value: us-east-1
+      - name: MAIL_PROVIDER
+        value: smtp
+      - name: MAIL_FROM_ADDRESS
+        value: noreply@app.example.com
+      - name: MAIL_FROM_NAME
+        value: FreeFrame
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_USE_TLS
+        value: "true"
+      - name: API_WORKERS
+        value: "4"
+      - name: TRANSCODING_CONCURRENCY
+        value: "2"
+      - name: TRANSCODER_QUALITIES
+        value: 1080p,720p,360p
+      - name: TRANSCODER_SOURCE_COPY
+        value: "false"
+  freeframe-email-worker:
+    preset: service
+    image:
+      repository: freeframe-email-worker
+      tag: latest
+      build_config:
+        context: ./freeframe-email-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: FREEFRAME_EMAIL_WORKER__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: FREEFRAME_EMAIL_WORKER__REDIS_URL
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: S3_STORAGE
+        value: minio
+      - name: S3_ENDPOINT
+        value: http://freeframe-silo:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_ACCESS_KEY
+        value: freeframe
+      - name: S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: S3_BUCKET
+        value: freeframe
+      - name: S3_REGION
+        value: us-east-1
+      - name: MAIL_PROVIDER
+        value: smtp
+      - name: MAIL_FROM_ADDRESS
+        value: noreply@app.example.com
+      - name: MAIL_FROM_NAME
+        value: FreeFrame
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_USE_TLS
+        value: "true"
+      - name: API_WORKERS
+        value: "4"
+      - name: TRANSCODING_CONCURRENCY
+        value: "2"
+      - name: TRANSCODER_QUALITIES
+        value: 1080p,720p,360p
+      - name: TRANSCODER_SOURCE_COPY
+        value: "false"
+  freeframe-maintenance-worker:
+    preset: service
+    image:
+      repository: freeframe-maintenance-worker
+      tag: latest
+      build_config:
+        context: ./freeframe-maintenance-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: FREEFRAME_MAINTENANCE_WORKER__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: FREEFRAME_MAINTENANCE_WORKER__REDIS_URL
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: S3_STORAGE
+        value: minio
+      - name: S3_ENDPOINT
+        value: http://freeframe-silo:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_ACCESS_KEY
+        value: freeframe
+      - name: S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: S3_BUCKET
+        value: freeframe
+      - name: S3_REGION
+        value: us-east-1
+      - name: MAIL_PROVIDER
+        value: smtp
+      - name: MAIL_FROM_ADDRESS
+        value: noreply@app.example.com
+      - name: MAIL_FROM_NAME
+        value: FreeFrame
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_USE_TLS
+        value: "true"
+      - name: API_WORKERS
+        value: "4"
+      - name: TRANSCODING_CONCURRENCY
+        value: "2"
+      - name: TRANSCODER_QUALITIES
+        value: 1080p,720p,360p
+      - name: TRANSCODER_SOURCE_COPY
+        value: "false"
+  freeframe-beat:
+    preset: service
+    image:
+      repository: freeframe-beat
+      tag: latest
+      build_config:
+        context: ./freeframe-beat
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: FREEFRAME_BEAT__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: FREEFRAME_BEAT__REDIS_URL
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: S3_STORAGE
+        value: minio
+      - name: S3_ENDPOINT
+        value: http://freeframe-silo:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_ACCESS_KEY
+        value: freeframe
+      - name: S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: S3_BUCKET
+        value: freeframe
+      - name: S3_REGION
+        value: us-east-1
+      - name: MAIL_PROVIDER
+        value: smtp
+      - name: MAIL_FROM_ADDRESS
+        value: noreply@app.example.com
+      - name: MAIL_FROM_NAME
+        value: FreeFrame
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_USE_TLS
+        value: "true"
+      - name: API_WORKERS
+        value: "4"
+      - name: TRANSCODING_CONCURRENCY
+        value: "2"
+      - name: TRANSCODER_QUALITIES
+        value: 1080p,720p,360p
+      - name: TRANSCODER_SOURCE_COPY
+        value: "false"
+  freeframe:
+    health_check_path: /login
+    preset: service
+    image: ghcr.io/techiebutler/freeframe-web:1.22.0
+    port: "3000"
+    env:
+      - name: API_INTERNAL_URL
+        value: http://freeframe-api:8000
+      - name: UPLOAD_CONCURRENCY
+        value: "5"
+  freeframe-gateway:
+    image:
+      repository: freeframe-gateway
+      tag: latest
+      build_config:
+        context: ./freeframe-gateway
+        push: server
+    port: "80"
+    health_check_path: /_gateway_health
+    domains:
+      - domain: app.example.com

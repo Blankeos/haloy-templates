@@ -30,7 +30,7 @@ targets:
           env: MCPSPAN_MIGRATE__DATABASE_URL
   mcpspan-api:
     health_check_path: /health
-    image: ghcr.io/mcpspan/core-api:0.13.0
+    image: ghcr.io/mcpspan/core-api:0.15.0
     port: "6271"
     domains:
       - domain: app.example.com
@@ -46,7 +46,7 @@ targets:
       - name: MCPSPAN_DASHBOARD_URL
         value: https://app.example.com
   mcpspan-dashboard:
-    image: ghcr.io/mcpspan/core-dashboard:0.13.0
+    image: ghcr.io/mcpspan/core-dashboard:0.15.0
     port: "6270"
     domains:
       - domain: app.example.com

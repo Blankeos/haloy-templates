@@ -1,0 +1,16 @@
+name: 2fauth
+server: localhost
+targets:
+  2fauth:
+    image: 2fauth/2fauth:9.0.1
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: APP_URL
+        value: https://app.example.com
+      - name: APP_KEY
+        from:
+          env: APP_KEY
+    volumes:
+      - 2fauth-2fauth-data:/2fauth

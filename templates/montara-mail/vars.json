@@ -1,0 +1,11 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "APP_SECRET": "base64:32",
+    "SUPER_USER_PASSWORD": "password:24"
+  },
+  "derived": {
+    "MONTARA_MAIL__DB_DSN": "postgres://montara:${POSTGRES_PASSWORD}@montara-mail-postgres:5432/montara_mail_agent?sslmode=disable",
+    "MONTARA_MAIL__SUPER_USER": "admin@app.example.com:${SUPER_USER_PASSWORD}"
+  }
+}

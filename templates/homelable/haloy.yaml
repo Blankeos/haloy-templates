@@ -1,0 +1,44 @@
+name: homelable
+server: localhost
+targets:
+  homelable-backend:
+    health_check_path: /api/v1/health
+    preset: service
+    image:
+      repository: homelable-backend
+      tag: latest
+      build_config:
+        context: ./homelable-backend
+        push: server
+    port: "8000"
+    env:
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: SQLITE_PATH
+        value: /app/data/homelab.db
+      - name: CORS_ORIGINS
+        value: '["https://app.example.com", "https://app.example.com"]'
+      - name: AUTH_MODE
+        value: local
+      - name: AUTH_USERNAME
+        value: admin
+      - name: INITIAL_ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: SCANNER_RANGES
+        value: '["192.168.1.0/24"]'
+      - name: STATUS_CHECKER_INTERVAL
+        value: "60"
+      - name: STATUS_CHECKER_ENABLED
+        value: "true"
+    volumes:
+      - homelable-homelable-data:/app/data
+  homelable:
+    image: ghcr.io/pouzor/homelable-frontend:3.6.0
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BACKEND_UPSTREAM
+        value: homelable-backend:8000

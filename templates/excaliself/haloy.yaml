@@ -1,0 +1,31 @@
+name: excaliself
+server: localhost
+targets:
+  excaliself:
+    image: ghcr.io/maciekzygmunt/excaliself:0.12.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_URL
+        from:
+          env: EXCALISELF__DATABASE_URL
+      - name: BETTER_AUTH_SECRET
+        from:
+          env: AUTH_SECRET
+      - name: BASE_URL
+        value: https://app.example.com
+  excaliself-db:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: excaliself
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: excaliself
+    volumes:
+      - excaliself-excaliself-db:/var/lib/postgresql/data

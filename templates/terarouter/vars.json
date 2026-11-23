@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "APP_SECRET": "base64:48",
+    "ADMIN_PASSWORD": "password:32",
+    "HEADROOM_PROXY_TOKEN": "base64:32"
+  },
+  "derived": {}
+}
