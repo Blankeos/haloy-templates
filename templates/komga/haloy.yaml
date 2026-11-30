@@ -1,0 +1,14 @@
+name: komga
+server: localhost
+targets:
+  komga:
+    image: gotson/komga:1.30.1
+    port: "25600"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: UTC
+    volumes:
+      - komga-config:/config
+      - /path/to/books:/data

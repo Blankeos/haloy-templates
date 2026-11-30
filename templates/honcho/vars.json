@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32"
+  },
+  "derived": {
+    "HONCHO__DB_CONNECTION_URI": "postgresql+psycopg://postgres:${DB_PASSWORD}@honcho-database:5432/postgres",
+    "HONCHO_DERIVER__DB_CONNECTION_URI": "postgresql+psycopg://postgres:${DB_PASSWORD}@honcho-database:5432/postgres"
+  }
+}

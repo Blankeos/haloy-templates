@@ -1,0 +1,67 @@
+name: bdr
+server: localhost
+targets:
+  bdr:
+    health_check_path: /healthz
+    image:
+      repository: bdr
+      tag: latest
+      build_config:
+        context: ./bdr
+        push: server
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BDR_ADMIN_TOKEN
+        from:
+          env: INLINE_HASH_32
+      - name: BDR_SECRET_KEY
+        from:
+          env: INLINE_BASE64_32
+      - name: BDR_KOPIA_PASSWORD
+        from:
+          env: INLINE_HASH_32
+      - name: BDR_KOPIA_CONTROL_PASSWORD
+        from:
+          env: INLINE_HASH_32
+      - name: BDR_PUBLIC_HOST
+        value: app.example.com
+      - name: BDR_PUBLIC_URL
+        value: https://app.example.com
+      - name: BDR_AGENT_PORT
+        value: "8443"
+      - name: BDR_KOPIA_PORT
+        value: "51515"
+    volumes:
+      - bdr-bdr-data:/data
+  bdr-kopia-server:
+    health_check_path: /api/v1/control/status
+    preset: service
+    image:
+      repository: bdr-kopia-server
+      tag: latest
+      build_config:
+        context: ./bdr-kopia-server
+        push: server
+    port: "51515"
+    env:
+      - name: BDR_KOPIA_PASSWORD
+        from:
+          env: INLINE_HASH_32
+      - name: BDR_KOPIA_CONTROL_PASSWORD
+        from:
+          env: INLINE_HASH_32
+    volumes:
+      - bdr-bdr-data:/data
+  bdr-kopia-certs:
+    preset: service
+    image:
+      repository: bdr-kopia-certs
+      tag: latest
+      build_config:
+        context: ./bdr-kopia-certs
+        push: server
+    port: "8080"
+    volumes:
+      - bdr-bdr-data:/data

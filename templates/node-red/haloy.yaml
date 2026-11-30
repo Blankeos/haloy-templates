@@ -1,0 +1,13 @@
+name: node-red
+server: localhost
+targets:
+  node-red:
+    image: nodered/node-red:5.0.10
+    port: "1880"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: UTC
+    volumes:
+      - node-red-node-red-data:/data

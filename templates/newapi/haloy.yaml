@@ -1,0 +1,43 @@
+name: newapi
+server: localhost
+targets:
+  newapi:
+    image: calciumion/new-api:v0.9.3.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SQL_DSN
+        from:
+          env: NEWAPI__SQL_DSN
+      - name: REDIS_CONN_STRING
+        value: redis://newapi-redis:6379
+      - name: SESSION_SECRET
+        from:
+          env: SESSION_SECRET
+      - name: TZ
+        value: UTC
+      - name: ERROR_LOG_ENABLED
+        value: "true"
+    volumes:
+      - newapi-newapi-data:/data
+  newapi-postgresql:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: newapi
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: newapi
+    volumes:
+      - newapi-pg-data:/var/lib/postgresql/data
+  newapi-redis:
+    preset: database
+    image: redis:8-alpine
+    port: "6379"
+    volumes:
+      - newapi-redis-data:/data

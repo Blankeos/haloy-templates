@@ -1,0 +1,1351 @@
+name: cybedefend
+server: localhost
+targets:
+  cybedefend-files:
+    preset: service
+    image:
+      repository: cybedefend-files
+      tag: latest
+      build_config:
+        context: ./cybedefend-files
+        push: server
+    port: "8080"
+    volumes:
+      - cybedefend-cybedefend-files:/files
+  cybedefend-postgres:
+    preset: database
+    image: postgres:18.7-alpine3.24@sha256:0115267ab5a509022df9319c77be365cef335adb71556c75f60f5360ee247e71
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: cybedefend
+      - name: POSTGRES_PASSWORD_FILE
+        value: /run/cybedefend-secrets/superuser-password
+      - name: POSTGRES_DB
+        value: postgres
+    volumes:
+      - cybedefend-postgres-data:/var/lib/postgresql
+      - cybedefend-cybedefend-files:/docker-entrypoint-initdb.d
+      - cybedefend-secrets-postgres-server:/run/cybedefend-secrets:ro
+  cybedefend-redis:
+    preset: database
+    image:
+      repository: cybedefend-redis
+      tag: latest
+      build_config:
+        context: ./cybedefend-redis
+        push: server
+    port: "6379"
+    volumes:
+      - cybedefend-redis-data:/data
+      - cybedefend-secrets-redis:/run/cybedefend-secrets:ro
+  cybedefend-init-secrets:
+    preset: service
+    image:
+      repository: cybedefend-init-secrets
+      tag: latest
+      build_config:
+        context: ./cybedefend-init-secrets
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_SECRET_KEY_FILE
+        value: /run/cybedefend-master/secret-key
+    volumes:
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-runtime:/run/cybedefend
+      - cybedefend-secrets-gateway:/run/cybedefend-secrets/gateway
+      - cybedefend-secrets-global-management:/run/cybedefend-secrets/global-management
+      - cybedefend-secrets-security-scanning:/run/cybedefend-secrets/security-scanning
+      - cybedefend-secrets-analysis-reporting:/run/cybedefend-secrets/analysis-reporting
+      - cybedefend-secrets-file-management:/run/cybedefend-secrets/file-management
+      - cybedefend-secrets-external-integrations:/run/cybedefend-secrets/external-integrations
+      - cybedefend-secrets-policy-management:/run/cybedefend-secrets/policy-management
+      - cybedefend-secrets-permify:/run/cybedefend-secrets/permify
+      - cybedefend-secrets-permify-schema:/run/cybedefend-secrets/permify-schema
+      - cybedefend-secrets-redis:/run/cybedefend-secrets/redis
+      - cybedefend-secrets-storage:/run/cybedefend-secrets/storage
+      - cybedefend-secrets-postgres:/run/cybedefend-secrets/postgres
+      - cybedefend-secrets-postgres-server:/run/cybedefend-secrets/postgres-server
+  cybedefend-postgres-roles:
+    preset: database
+    image:
+      repository: cybedefend-postgres-roles
+      tag: latest
+      build_config:
+        context: ./cybedefend-postgres-roles
+        push: server
+    port: "5432"
+    env:
+      - name: PGHOST
+        value: cybedefend-postgres
+      - name: PGUSER
+        value: cybedefend
+    volumes:
+      - cybedefend-cybedefend-files:/opt/cybedefend/postgres
+      - cybedefend-secrets-postgres:/run/cybedefend-secrets:ro
+  cybedefend-storage:
+    health_check_path: /healthz
+    image:
+      repository: cybedefend-storage
+      tag: latest
+      build_config:
+        context: ./cybedefend-storage
+        push: server
+    port: "9000"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - cybedefend-storage-data:/data
+      - cybedefend-secrets-storage:/run/cybedefend-secrets:ro
+  cybedefend-storage-init:
+    preset: service
+    image:
+      repository: cybedefend-storage-init
+      tag: latest
+      build_config:
+        context: ./cybedefend-storage-init
+        push: server
+    port: "8080"
+    volumes:
+      - cybedefend-secrets-storage:/run/cybedefend-secrets:ro
+  cybedefend-permify:
+    preset: service
+    image:
+      repository: cybedefend-permify
+      tag: latest
+      build_config:
+        context: ./cybedefend-permify
+        push: server
+    port: "8080"
+    env:
+      - name: PERMIFY_DATABASE_ENGINE
+        value: postgres
+      - name: PERMIFY_DATABASE_URI
+        value: postgres://permify@cybedefend-postgres:5432/permify?sslmode=disable
+      - name: PGPASSFILE
+        value: /run/cybedefend-secrets/pgpass
+      - name: PERMIFY_HTTP_ENABLED
+        value: "true"
+    volumes:
+      - cybedefend-secrets-permify:/run/cybedefend-secrets:ro
+  cybedefend-permify-schema:
+    preset: service
+    image:
+      repository: cybedefend-permify-schema
+      tag: latest
+      build_config:
+        context: ./cybedefend-permify-schema
+        push: server
+    port: "8080"
+    env:
+      - name: PERMIFY_URL
+        value: http://cybedefend-permify:3476
+      - name: PERMIFY_SCHEMA_PATH
+        value: /schema/schema.perm
+      - name: PERMIFY_SCHEMA_VERSION_OUT
+        value: /run/cybedefend/permify-schema-version
+      - name: PERMIFY_PRESHARED_KEY_FILE
+        value: /run/cybedefend-secrets/permify-preshared-key
+    volumes:
+      - cybedefend-secrets-permify-schema:/run/cybedefend-secrets:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/permify
+      - cybedefend-cybedefend-files:/schema
+      - cybedefend-runtime:/run/cybedefend
+  cybedefend-global-management:
+    preset: service
+    image:
+      repository: cybedefend-global-management
+      tag: latest
+      build_config:
+        context: ./cybedefend-global-management
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_global_management
+      - name: DB_USERNAME
+        value: cybedefend_global_management
+      - name: AUTH_SIGNING_KEY_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/AUTH_SIGNING_KEY_ENCRYPTION_KEY
+      - name: AUTH_RESET_REQUESTER_HMAC_KEY_FILE
+        value: /run/cybedefend-secrets/AUTH_RESET_REQUESTER_HMAC_KEY
+      - name: PERMIFY_PRESHARED_KEY_FILE
+        value: /run/cybedefend-secrets/permify-preshared-key
+      - name: NODE_PATH
+        value: /app/global-management-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: AUTH_SIGNUP_MODE
+        value: invite_only
+      - name: CYBEDEFEND_SETUP_TOKEN
+        from:
+          env: SETUP_TOKEN
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-global-management:/run/cybedefend-secrets:ro
+  cybedefend-security-scanning:
+    preset: service
+    image:
+      repository: cybedefend-security-scanning
+      tag: latest
+      build_config:
+        context: ./cybedefend-security-scanning
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_scanning
+      - name: DB_USERNAME
+        value: cybedefend_scanning
+      - name: SCAN_METADATA_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/SCAN_METADATA_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/security-scanning-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: STORAGE_PROVIDER
+        value: s3
+      - name: S3_ENDPOINT
+        value: http://cybedefend-storage:9000
+      - name: S3_BUCKET_NAME
+        value: cybedefend
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-security-scanning:/run/cybedefend-secrets:ro
+  cybedefend-security-scanning-cron:
+    preset: service
+    image:
+      repository: cybedefend-security-scanning-cron
+      tag: latest
+      build_config:
+        context: ./cybedefend-security-scanning-cron
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_scanning
+      - name: DB_USERNAME
+        value: cybedefend_scanning
+      - name: SCAN_METADATA_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/SCAN_METADATA_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/security-scanning-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: STORAGE_PROVIDER
+        value: s3
+      - name: S3_ENDPOINT
+        value: http://cybedefend-storage:9000
+      - name: S3_BUCKET_NAME
+        value: cybedefend
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: APP_MODE
+        value: cron
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-security-scanning:/run/cybedefend-secrets:ro
+  cybedefend-analysis-reporting:
+    preset: service
+    image:
+      repository: cybedefend-analysis-reporting
+      tag: latest
+      build_config:
+        context: ./cybedefend-analysis-reporting
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_analysis_and_reporting
+      - name: DB_USERNAME
+        value: cybedefend_analysis_and_reporting
+      - name: SECRET_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/SECRET_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/analysis-reporting-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-analysis-reporting:/run/cybedefend-secrets:ro
+  cybedefend-analysis-reporting-worker:
+    health_check_path: /internal/queue-metrics
+    preset: service
+    image:
+      repository: cybedefend-analysis-reporting-worker
+      tag: latest
+      build_config:
+        context: ./cybedefend-analysis-reporting-worker
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_analysis_and_reporting
+      - name: DB_USERNAME
+        value: cybedefend_analysis_and_reporting
+      - name: SECRET_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/SECRET_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/analysis-reporting-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: APP_MODE
+        value: worker
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-analysis-reporting:/run/cybedefend-secrets:ro
+  cybedefend-analysis-reporting-worker-reports:
+    preset: service
+    image:
+      repository: cybedefend-analysis-reporting-worker-reports
+      tag: latest
+      build_config:
+        context: ./cybedefend-analysis-reporting-worker-reports
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_analysis_and_reporting
+      - name: DB_USERNAME
+        value: cybedefend_analysis_and_reporting
+      - name: SECRET_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/SECRET_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/analysis-reporting-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: APP_MODE
+        value: worker-reports
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-analysis-reporting:/run/cybedefend-secrets:ro
+  cybedefend-file-management:
+    preset: service
+    image:
+      repository: cybedefend-file-management
+      tag: latest
+      build_config:
+        context: ./cybedefend-file-management
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_file_management
+      - name: DB_USERNAME
+        value: cybedefend_file_management
+      - name: NODE_PATH
+        value: /app/file-management-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: STORAGE_PROVIDER
+        value: s3
+      - name: S3_ENDPOINT
+        value: http://cybedefend-storage:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_BUCKET_NAME
+        value: cybedefend
+      - name: AWS_REGION
+        value: us-east-1
+      - name: S3_ACCESS_KEY_ID
+        value: cybedefend
+      - name: S3_SECRET_ACCESS_KEY_FILE
+        value: /run/cybedefend-secrets/storage-secret-key
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-file-management:/run/cybedefend-secrets:ro
+  cybedefend-file-management-cron:
+    preset: service
+    image:
+      repository: cybedefend-file-management-cron
+      tag: latest
+      build_config:
+        context: ./cybedefend-file-management-cron
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_file_management
+      - name: DB_USERNAME
+        value: cybedefend_file_management
+      - name: NODE_PATH
+        value: /app/file-management-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: STORAGE_PROVIDER
+        value: s3
+      - name: S3_ENDPOINT
+        value: http://cybedefend-storage:9000
+      - name: S3_PUBLIC_ENDPOINT
+        value: https://app.example.com
+      - name: S3_BUCKET_NAME
+        value: cybedefend
+      - name: AWS_REGION
+        value: us-east-1
+      - name: S3_ACCESS_KEY_ID
+        value: cybedefend
+      - name: S3_SECRET_ACCESS_KEY_FILE
+        value: /run/cybedefend-secrets/storage-secret-key
+      - name: APP_MODE
+        value: cron
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-file-management:/run/cybedefend-secrets:ro
+  cybedefend-external-integrations:
+    preset: service
+    image:
+      repository: cybedefend-external-integrations
+      tag: latest
+      build_config:
+        context: ./cybedefend-external-integrations
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_external_integrations
+      - name: DB_USERNAME
+        value: cybedefend_external_integrations
+      - name: CONTAINER_REGISTRY_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/CONTAINER_REGISTRY_ENCRYPTION_KEY
+      - name: GITLAB_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/GITLAB_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/external-integrations-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: GATEWAY_URL
+        value: https://app.example.com/api
+      - name: APP_PUBLIC_URL
+        value: https://app.example.com
+      - name: ALLOWED_SCAN_IPS
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - name: GITLAB_API_URL
+        value: https://gitlab.com/api/v4
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-external-integrations:/run/cybedefend-secrets:ro
+  cybedefend-external-integrations-worker:
+    health_check_path: /internal/queue-metrics
+    preset: service
+    image:
+      repository: cybedefend-external-integrations-worker
+      tag: latest
+      build_config:
+        context: ./cybedefend-external-integrations-worker
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_external_integrations
+      - name: DB_USERNAME
+        value: cybedefend_external_integrations
+      - name: CONTAINER_REGISTRY_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/CONTAINER_REGISTRY_ENCRYPTION_KEY
+      - name: GITLAB_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/GITLAB_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/external-integrations-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: GATEWAY_URL
+        value: https://app.example.com/api
+      - name: APP_PUBLIC_URL
+        value: https://app.example.com
+      - name: ALLOWED_SCAN_IPS
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - name: GITLAB_API_URL
+        value: https://gitlab.com/api/v4
+      - name: APP_MODE
+        value: worker
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-external-integrations:/run/cybedefend-secrets:ro
+  cybedefend-policy-management:
+    preset: service
+    image:
+      repository: cybedefend-policy-management
+      tag: latest
+      build_config:
+        context: ./cybedefend-policy-management
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_policy
+      - name: DB_USERNAME
+        value: cybedefend_policy
+      - name: NODE_PATH
+        value: /app/policy-management-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: GRPC_URL
+        value: 0.0.0.0:50060
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-policy-management:/run/cybedefend-secrets:ro
+  cybedefend-policy-management-worker:
+    preset: service
+    image:
+      repository: cybedefend-policy-management-worker
+      tag: latest
+      build_config:
+        context: ./cybedefend-policy-management-worker
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_policy
+      - name: DB_USERNAME
+        value: cybedefend_policy
+      - name: NODE_PATH
+        value: /app/policy-management-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: GRPC_URL
+        value: 0.0.0.0:50060
+      - name: APP_MODE
+        value: worker
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-policy-management:/run/cybedefend-secrets:ro
+  cybedefend-gateway:
+    health_check_path: /
+    preset: service
+    image:
+      repository: cybedefend-gateway
+      tag: latest
+      build_config:
+        context: ./cybedefend-gateway
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: PERMIFY_PRESHARED_KEY_FILE
+        value: /run/cybedefend-secrets/permify-preshared-key
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: AUTH_COOKIE_PATH
+        value: /api/auth
+      - name: APP_PUBLIC_URL
+        value: https://app.example.com
+      - name: AUTH_COOKIE_INSECURE_LOCALHOST
+        value: "false"
+      - name: TRUSTED_PROXY_CIDRS
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - name: GITLAB_API_URL
+        value: https://gitlab.com/api/v4
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-gateway:/run/cybedefend-secrets:ro
+  cybedefend:
+    health_check_path: /
+    image: ghcr.io/cybedefend/cybedefend-dashboard:1.0.2
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NGINX_ENVSUBST_OUTPUT_DIR
+        value: /tmp/conf.d
+      - name: CYBEDEFEND_HTML_DIR
+        value: /tmp
+      - name: CYBEDEFEND_TRUSTED_PROXIES
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - name: GATEWAY_UPSTREAM
+        value: cybedefend-gateway:3000
+      - name: CYBEDEFEND_STORAGE_PUBLIC_URL
+        value: https://app.example.com
+      - name: CYBEDEFEND_API_URL
+        value: /api
+      - name: CYBEDEFEND_PUBLIC_URL
+        value: https://app.example.com
+    volumes:
+      - cybedefend-cybedefend-files:/etc/nginx/nginx.conf
+      - cybedefend-cybedefend-files:/etc/nginx/templates
+      - cybedefend-cybedefend-files:/docker-entrypoint.d/15-cybedefend-trusted-proxies.sh
+  cybedefend-scheduler-analysis-reporting:
+    preset: service
+    image:
+      repository: cybedefend-scheduler-analysis-reporting
+      tag: latest
+      build_config:
+        context: ./cybedefend-scheduler-analysis-reporting
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_analysis_and_reporting
+      - name: DB_USERNAME
+        value: cybedefend_analysis_and_reporting
+      - name: SECRET_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/SECRET_ENCRYPTION_KEY
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-analysis-reporting:/run/cybedefend-secrets:ro
+  cybedefend-scheduler-external-integrations:
+    preset: service
+    image:
+      repository: cybedefend-scheduler-external-integrations
+      tag: latest
+      build_config:
+        context: ./cybedefend-scheduler-external-integrations
+        push: server
+    port: "8080"
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: SERVICE_AUTH_PEER_KEYS_DIR
+        value: /run/cybedefend-secrets
+      - name: REDIS_PASSWORD_FILE
+        value: /run/cybedefend-secrets/redis-password
+      - name: NODE_OPTIONS
+        value: --require /opt/cybedefend/runtime/redis-auth.cjs
+      - name: NODE_ENV
+        value: production
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: REDIS_HOST
+        value: cybedefend-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REALTIME_REDIS_URL
+        value: redis://cybedefend-redis:6379
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: PERMIFY_ENDPOINT
+        value: cybedefend-permify:3478
+      - name: GRPC_URL_GLOBAL_MANAGEMENT_SERVICE
+        value: cybedefend-global-management:50051
+      - name: GRPC_URL_SECURITY_SCANNING_SERVICE
+        value: cybedefend-security-scanning:50051
+      - name: GRPC_URL_ANALYSIS_REPORTING_SERVICE
+        value: cybedefend-analysis-reporting:50051
+      - name: GRPC_URL_FILE_MANAGEMENT_SERVICE
+        value: cybedefend-file-management:50051
+      - name: GRPC_URL_EXTERNAL_INTEGRATIONS_SERVICE
+        value: cybedefend-external-integrations:50051
+      - name: GRPC_URL_POLICY_MANAGEMENT_SERVICE
+        value: cybedefend-policy-management:50060
+      - name: DB_TYPE
+        value: postgres
+      - name: DB_HOST
+        value: cybedefend-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_PASSWORD_FILE
+        value: /run/cybedefend-secrets/db-password
+      - name: DB_SSL_ENABLED
+        value: "false"
+      - name: DB_DATABASE
+        value: cybedefend_external_integrations
+      - name: DB_USERNAME
+        value: cybedefend_external_integrations
+      - name: CONTAINER_REGISTRY_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/CONTAINER_REGISTRY_ENCRYPTION_KEY
+      - name: GITLAB_ENCRYPTION_KEY_FILE
+        value: /run/cybedefend-secrets/GITLAB_ENCRYPTION_KEY
+      - name: NODE_PATH
+        value: /app/external-integrations-service/node_modules
+      - name: PERMIFY_SCHEMA_VERSION_FILE
+        value: /run/cybedefend/permify-schema-version
+      - name: GATEWAY_URL
+        value: https://app.example.com/api
+      - name: APP_PUBLIC_URL
+        value: https://app.example.com
+      - name: ALLOWED_SCAN_IPS
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - name: GITLAB_API_URL
+        value: https://gitlab.com/api/v4
+    volumes:
+      - cybedefend-runtime:/run/cybedefend:ro
+      - cybedefend-cybedefend-files:/opt/cybedefend/runtime
+      - cybedefend-secrets-external-integrations:/run/cybedefend-secrets:ro
+  cybedefend-mcp:
+    health_check_path: /health
+    image: ghcr.io/cybedefend/cybedefend-mcp:1.0.2
+    port: "3010"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: CYBEDEFEND_EDITION
+        value: community
+      - name: OTEL_DISABLED
+        value: "true"
+      - name: NODE_ENV
+        value: production
+      - name: PORT
+        value: "3010"
+      - name: CYBEDEFEND_API_RESOURCE
+        value: http://cybedefend-gateway:3000
+      - name: PUBLIC_URL
+        value: https://app.example.com
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: REDIS_URL
+        value: redis://cybedefend-mcp-redis:6379
+      - name: TRUST_PROXY_CIDR
+        value: 10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+  cybedefend-mcp-redis:
+    preset: database
+    image:
+      repository: cybedefend-mcp-redis
+      tag: latest
+      build_config:
+        context: ./cybedefend-mcp-redis
+        push: server
+    port: "6379"
+    volumes:
+      - cybedefend-mcp-redis-data:/data

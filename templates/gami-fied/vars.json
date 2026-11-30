@@ -1,0 +1,11 @@
+{
+  "secrets": {
+    "INLINE_PASSWORD_32": "password:32",
+    "INLINE_BASE64_48": "base64:48"
+  },
+  "derived": {
+    "GAMI_FIED_MIGRATION__DATABASE_URL": "postgres://gami:${INLINE_PASSWORD_32}@gami-fied-postgres:5432/gami",
+    "GAMI_FIED_API__DATABASE_URL": "postgres://gami:${INLINE_PASSWORD_32}@gami-fied-postgres:5432/gami",
+    "GAMI_FIED_WORKER__DATABASE_URL": "postgres://gami:${INLINE_PASSWORD_32}@gami-fied-postgres:5432/gami"
+  }
+}

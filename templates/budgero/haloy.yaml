@@ -1,0 +1,17 @@
+name: budgero
+server: localhost
+targets:
+  budgero:
+    health_check_path: /api/v1/health
+    image: budgero/budgero:v1.21.5
+    port: "3001"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: WEBSOCKET_ALLOWED_ORIGINS
+        value: https://app.example.com,https://app.example.com
+      - name: SELF_HOST_JWT_SECRET
+        from:
+          env: JWT_SECRET
+    volumes:
+      - budgero-budgero-data:/data

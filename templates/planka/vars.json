@@ -1,0 +1,10 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "SECRET_KEY": "base64:64",
+    "ADMIN_PASSWORD": "password:32"
+  },
+  "derived": {
+    "PLANKA__DATABASE_URL": "postgresql://postgres:${POSTGRES_PASSWORD}@planka-postgres:5432/planka"
+  }
+}

@@ -1,0 +1,42 @@
+name: planka
+server: localhost
+targets:
+  planka:
+    image: ghcr.io/plankanban/planka:2.3.1
+    port: "1337"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BASE_URL
+        value: https://app.example.com
+      - name: DATABASE_URL
+        from:
+          env: PLANKA__DATABASE_URL
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: TRUST_PROXY
+        value: "true"
+      - name: DEFAULT_ADMIN_EMAIL
+        value: admin@planka.local
+      - name: DEFAULT_ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: DEFAULT_ADMIN_NAME
+        value: Admin
+      - name: DEFAULT_ADMIN_USERNAME
+        value: admin
+    volumes:
+      - planka-planka-data:/app/data
+  planka-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: planka
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+    volumes:
+      - planka-pgdata:/var/lib/postgresql/data

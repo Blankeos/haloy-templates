@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "JWT_SECRET": "password:48",
+    "PAGE_ACCESS_SECRET": "password:48"
+  },
+  "derived": {}
+}

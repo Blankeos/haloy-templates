@@ -1,0 +1,17 @@
+name: heimdall
+server: localhost
+targets:
+  heimdall:
+    image: linuxserver/heimdall:2.8.4
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: Etc/UTC
+    volumes:
+      - heimdall-config:/config

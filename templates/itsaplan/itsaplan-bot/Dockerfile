@@ -1,2 +1,2 @@
-FROM ghcr.io/croffasia/itsaplan-bot:1.9.0
+FROM ghcr.io/croffasia/itsaplan-bot:${VERSION:-1.10.0}
 EXPOSE 8080

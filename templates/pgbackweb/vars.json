@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "ENCRYPTION_KEY": "base64:32",
+    "POSTGRES_PASSWORD": "password:32"
+  },
+  "derived": {
+    "PGBACKWEB__PBW_POSTGRES_CONN_STRING": "postgresql://postgres:${POSTGRES_PASSWORD}@pgbackweb-postgres:5432/pgbackweb?sslmode=disable"
+  }
+}

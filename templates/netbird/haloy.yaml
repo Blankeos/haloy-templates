@@ -1,0 +1,88 @@
+name: netbird
+server: localhost
+targets:
+  netbird-config-init:
+    preset: service
+    image:
+      repository: netbird-config-init
+      tag: latest
+      build_config:
+        context: ./netbird-config-init
+        push: server
+    port: "8080"
+    env:
+      - name: NETBIRD_DOMAIN
+        value: app.example.com
+      - name: NB_AUTH_SECRET
+        from:
+          env: AUTH_SECRET
+      - name: NB_SESSION_KEY
+        from:
+          env: SESSION_KEY
+      - name: NB_STORE_KEY
+        from:
+          env: STORE_KEY
+      - name: AUTH_SECRET
+        from:
+          env: AUTH_SECRET
+      - name: SESSION_KEY
+        from:
+          env: SESSION_KEY
+      - name: STORE_KEY
+        from:
+          env: STORE_KEY
+    volumes:
+      - netbird-cfg:/cfg
+  netbird-server:
+    preset: service
+    image:
+      repository: netbird-server
+      tag: latest
+      build_config:
+        context: ./netbird-server
+        push: server
+    port: "80"
+    env:
+      - name: CONFIG_REV
+        value: "1"
+    volumes:
+      - netbird-netbird-data:/var/lib/netbird
+      - netbird-cfg:/etc/netbird
+  netbird-dashboard:
+    preset: service
+    image: netbirdio/dashboard:v2.98.0
+    port: "80"
+    env:
+      - name: NETBIRD_MGMT_API_ENDPOINT
+        value: https://app.example.com
+      - name: NETBIRD_MGMT_GRPC_API_ENDPOINT
+        value: https://app.example.com
+      - name: AUTH_AUDIENCE
+        value: netbird-dashboard
+      - name: AUTH_CLIENT_ID
+        value: netbird-dashboard
+      - name: AUTH_AUTHORITY
+        value: https://app.example.com/oauth2
+      - name: USE_AUTH0
+        value: "false"
+      - name: AUTH_SUPPORTED_SCOPES
+        value: openid profile email groups
+      - name: AUTH_REDIRECT_URI
+        value: /nb-auth
+      - name: AUTH_SILENT_REDIRECT_URI
+        value: /nb-silent-auth
+      - name: NGINX_SSL_PORT
+        value: "443"
+      - name: LETSENCRYPT_DOMAIN
+        value: none
+  netbird-gateway:
+    image:
+      repository: netbird-gateway
+      tag: latest
+      build_config:
+        context: ./netbird-gateway
+        push: server
+    port: "80"
+    health_check_path: /_gateway_health
+    domains:
+      - domain: app.example.com

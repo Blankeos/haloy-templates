@@ -1,0 +1,55 @@
+name: espocrm
+server: localhost
+targets:
+  espocrm:
+    image: espocrm:10.1.4-apache
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ESPOCRM_DATABASE_HOST
+        value: espocrm-db
+      - name: ESPOCRM_DATABASE_NAME
+        value: espocrm
+      - name: ESPOCRM_DATABASE_USER
+        value: espocrm
+      - name: ESPOCRM_DATABASE_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: ESPOCRM_ADMIN_USERNAME
+        value: admin
+      - name: ESPOCRM_ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: ESPOCRM_SITE_URL
+        value: https://app.example.com
+    volumes:
+      - espocrm-espocrm-data:/var/www/html/data
+      - espocrm-espocrm-custom:/var/www/html/custom
+      - espocrm-espocrm-custom-client:/var/www/html/client/custom
+  espocrm-daemon:
+    preset: service
+    image:
+      repository: espocrm-daemon
+      tag: latest
+      build_config:
+        context: ./espocrm-daemon
+        push: server
+    port: "8080"
+  espocrm-db:
+    preset: database
+    image: mariadb:11
+    port: "3306"
+    env:
+      - name: MARIADB_DATABASE
+        value: espocrm
+      - name: MARIADB_USER
+        value: espocrm
+      - name: MARIADB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: MARIADB_ROOT_PASSWORD
+        from:
+          env: DB_ROOT_PASSWORD
+    volumes:
+      - espocrm-espocrm-db:/var/lib/mysql

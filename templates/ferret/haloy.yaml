@@ -1,0 +1,15 @@
+name: ferret
+server: localhost
+targets:
+  ferret:
+    image: ghcr.io/ferret-project/ferret:2026.11.4
+    port: "8787"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUBLIC_URL
+        value: https://app.example.com
+      - name: TRUSTED_PROXIES
+        value: 172.16.0.0/12
+    volumes:
+      - ferret-ferret-data:/data

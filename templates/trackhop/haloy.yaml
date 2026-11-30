@@ -1,0 +1,16 @@
+name: trackhop
+server: localhost
+targets:
+  trackhop:
+    image: ghcr.io/xlollx/trackhop:2.1.2
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SONGPORT_URL
+        value: https://app.example.com
+      - name: SONGPORT_PASSWORD
+        from:
+          env: PASSWORD
+    volumes:
+      - trackhop-trackhop-data:/data

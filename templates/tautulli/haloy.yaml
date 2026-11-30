@@ -1,0 +1,17 @@
+name: tautulli
+server: localhost
+targets:
+  tautulli:
+    image: tautulli/tautulli:v2.19.1
+    port: "8181"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: UTC
+    volumes:
+      - tautulli-config:/config

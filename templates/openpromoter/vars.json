@@ -1,0 +1,10 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "AUTH_SECRET": "base64:32",
+    "ENCRYPTION_KEY": "base64:32"
+  },
+  "derived": {
+    "OPENPROMOTER__DATABASE_URL": "postgres://openpromoter:${POSTGRES_PASSWORD}@openpromoter-postgres:5432/openpromoter"
+  }
+}

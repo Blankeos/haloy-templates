@@ -1,0 +1,28 @@
+name: obscreen
+server: localhost
+targets:
+  obscreen:
+    health_check_path: /
+    image: obscreen/obscreen:v2026.11.4
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PORT
+        value: "5000"
+      - name: NO_ZEROCONF
+        value: "true"
+      - name: BEHIND_REVERSE_PROXY
+        value: "true"
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: FROZEN_VAR_EXTERNAL_URL
+        value: https://app.example.com
+      - name: MALLOC_MMAP_THRESHOLD_
+        value: "1048576"
+      - name: MALLOC_TRIM_THRESHOLD_
+        value: "1048576"
+    volumes:
+      - obscreen-obscreen-data:/app/data
+      - obscreen-obscreen-license:/app/license

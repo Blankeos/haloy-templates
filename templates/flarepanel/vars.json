@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "COOKIE_SECRET": "hash:32",
+    "ENCRYPTION_KEY": "hash:32"
+  },
+  "derived": {}
+}
