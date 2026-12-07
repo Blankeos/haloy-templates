@@ -1,0 +1,10 @@
+name: cloudbeaver
+server: localhost
+targets:
+  cloudbeaver:
+    image: dbeaver/cloudbeaver:26.2.5
+    port: "8978"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - cloudbeaver-cloudbeaver-data:/opt/cloudbeaver/workspace

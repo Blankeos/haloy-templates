@@ -1,0 +1,17 @@
+name: itemized
+server: localhost
+targets:
+  itemized:
+    image: ghcr.io/itemizedapp/itemized:1.2.4
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BASE_URL
+        value: https://app.example.com
+      - name: TRUST_PROXY
+        value: "true"
+      - name: TZ
+        value: Etc/UTC
+    volumes:
+      - itemized-itemized-data:/data

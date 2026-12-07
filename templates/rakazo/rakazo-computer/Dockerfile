@@ -1,0 +1,3 @@
+FROM ${RAKAZO_COMPUTER_IMAGE:-ghcr.io/elie222/rakazo/computer}:${RAKAZO_COMPUTER_IMAGE_TAG:-v0.15.0}
+EXPOSE 8080
+CMD ["true"]

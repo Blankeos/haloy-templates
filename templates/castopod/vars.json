@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "DB_ROOT_PASSWORD": "password:32",
+    "REDIS_PASSWORD": "password:32",
+    "ANALYTICS_SALT": "password:64"
+  },
+  "derived": {}
+}

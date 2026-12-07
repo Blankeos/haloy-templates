@@ -1,0 +1,19 @@
+name: netbird-client
+server: localhost
+targets:
+  netbird-client:
+    preset: service
+    image:
+      repository: netbird-client
+      tag: latest
+      build_config:
+        context: ./netbird-client
+        push: server
+    port: "8080"
+    env:
+      - name: NB_HOSTNAME
+        value: netbird-client
+      - name: NB_DISABLE_CUSTOM_ROUTING
+        value: "true"
+    volumes:
+      - netbird-client-client-state:/var/lib/netbird

@@ -1,0 +1,115 @@
+name: brightbean-studio
+server: localhost
+targets:
+  brightbean-studio-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: brightbean
+      - name: POSTGRES_USER
+        value: postgres
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+    volumes:
+      - brightbean-studio-postgres-data:/var/lib/postgresql/data
+  brightbean-studio-migrate:
+    preset: service
+    image:
+      repository: brightbean-studio-migrate
+      tag: latest
+      build_config:
+        context: ./brightbean-studio-migrate
+        push: server
+    port: "8080"
+    env:
+      - name: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: ENCRYPTION_KEY_SALT
+        from:
+          env: ENCRYPTION_KEY_SALT
+      - name: DATABASE_URL
+        from:
+          env: BRIGHTBEAN_STUDIO_MIGRATE__DATABASE_URL
+      - name: ALLOWED_HOSTS
+        value: app.example.com
+      - name: APP_URL
+        value: https://app.example.com
+      - name: STORAGE_BACKEND
+        value: local
+      - name: MEDIA_ROOT
+        value: /app/media
+      - name: SERVE_MEDIA
+        value: "true"
+  brightbean-studio-app:
+    image:
+      repository: brightbean-studio-app
+      tag: latest
+      build_config:
+        context: ./brightbean-studio-app
+        push: server
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: ENCRYPTION_KEY_SALT
+        from:
+          env: ENCRYPTION_KEY_SALT
+      - name: DATABASE_URL
+        from:
+          env: BRIGHTBEAN_STUDIO_APP__DATABASE_URL
+      - name: ALLOWED_HOSTS
+        value: app.example.com
+      - name: APP_URL
+        value: https://app.example.com
+      - name: STORAGE_BACKEND
+        value: local
+      - name: MEDIA_ROOT
+        value: /app/media
+      - name: SERVE_MEDIA
+        value: "true"
+    volumes:
+      - brightbean-studio-media-data:/app/media
+  brightbean-studio-worker:
+    preset: service
+    image:
+      repository: brightbean-studio-worker
+      tag: latest
+      build_config:
+        context: ./brightbean-studio-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DJANGO_SETTINGS_MODULE
+        value: config.settings.production
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: ENCRYPTION_KEY_SALT
+        from:
+          env: ENCRYPTION_KEY_SALT
+      - name: DATABASE_URL
+        from:
+          env: BRIGHTBEAN_STUDIO_WORKER__DATABASE_URL
+      - name: ALLOWED_HOSTS
+        value: app.example.com
+      - name: APP_URL
+        value: https://app.example.com
+      - name: STORAGE_BACKEND
+        value: local
+      - name: MEDIA_ROOT
+        value: /app/media
+      - name: SERVE_MEDIA
+        value: "true"
+    volumes:
+      - brightbean-studio-media-data:/app/media

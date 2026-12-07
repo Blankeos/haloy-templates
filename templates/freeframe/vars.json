@@ -1,0 +1,20 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "REDIS_PASSWORD": "password:32",
+    "JWT_SECRET": "hash:64",
+    "S3_SECRET_KEY": "password:32"
+  },
+  "derived": {
+    "FREEFRAME_API__DATABASE_URL": "postgresql://freeframe:${POSTGRES_PASSWORD}@freeframe-postgres:5432/freeframe",
+    "FREEFRAME_API__REDIS_URL": "redis://:${REDIS_PASSWORD}@freeframe-redis:6379/0",
+    "FREEFRAME_WORKER__DATABASE_URL": "postgresql://freeframe:${POSTGRES_PASSWORD}@freeframe-postgres:5432/freeframe",
+    "FREEFRAME_WORKER__REDIS_URL": "redis://:${REDIS_PASSWORD}@freeframe-redis:6379/0",
+    "FREEFRAME_EMAIL_WORKER__DATABASE_URL": "postgresql://freeframe:${POSTGRES_PASSWORD}@freeframe-postgres:5432/freeframe",
+    "FREEFRAME_EMAIL_WORKER__REDIS_URL": "redis://:${REDIS_PASSWORD}@freeframe-redis:6379/0",
+    "FREEFRAME_MAINTENANCE_WORKER__DATABASE_URL": "postgresql://freeframe:${POSTGRES_PASSWORD}@freeframe-postgres:5432/freeframe",
+    "FREEFRAME_MAINTENANCE_WORKER__REDIS_URL": "redis://:${REDIS_PASSWORD}@freeframe-redis:6379/0",
+    "FREEFRAME_BEAT__DATABASE_URL": "postgresql://freeframe:${POSTGRES_PASSWORD}@freeframe-postgres:5432/freeframe",
+    "FREEFRAME_BEAT__REDIS_URL": "redis://:${REDIS_PASSWORD}@freeframe-redis:6379/0"
+  }
+}

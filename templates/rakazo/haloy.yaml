@@ -1,0 +1,281 @@
+name: rakazo
+server: localhost
+targets:
+  rakazo-postgres:
+    preset: service
+    image:
+      repository: rakazo-postgres
+      tag: latest
+      build_config:
+        context: ./rakazo-postgres
+        push: server
+    port: "8080"
+    env:
+      - name: POSTGRES_USER
+        value: rakazo
+      - name: POSTGRES_DB
+        value: rakazo
+    volumes:
+      - rakazo-pgdata:/var/lib/postgresql/data
+      - rakazo-secrets-postgres:/run/rakazo-secrets:ro
+  rakazo-computer:
+    preset: service
+    image:
+      repository: rakazo-computer
+      tag: latest
+      build_config:
+        context: ./rakazo-computer
+        push: server
+    port: "8080"
+  rakazo-data-init:
+    preset: service
+    image:
+      repository: rakazo-data-init
+      tag: latest
+      build_config:
+        context: ./rakazo-data-init
+        push: server
+    port: "8080"
+    volumes:
+      - rakazo-appdata:/data
+  rakazo-supervisor:
+    health_check_path: /health
+    preset: service
+    image:
+      repository: rakazo-supervisor
+      tag: latest
+      build_config:
+        context: ./rakazo-supervisor
+        push: server
+    port: "8080"
+    env:
+      - name: MAX_UPLOAD_SIZE_MB
+        value: "10"
+      - name: NODE_ENV
+        value: production
+      - name: DATA_DIR
+        value: /data
+      - name: SUPERVISOR_HOST
+        value: 0.0.0.0
+      - name: SUPERVISOR_PORT
+        value: "7091"
+      - name: DOCKER_SOCKET
+        value: /var/run/docker.sock
+      - name: RAKAZO_COMPUTER_IMAGE
+        value: ghcr.io/elie222/rakazo/computer:v0.15.0
+      - name: RAKAZO_COMPUTER_MEMORY
+        value: 2g
+      - name: RAKAZO_COMPUTER_CPUS
+        value: "2"
+      - name: RAKAZO_COMPUTER_PIDS_LIMIT
+        value: "2048"
+      - name: SANDBOX_COMMAND_TIMEOUT_MS
+        value: "300000"
+      - name: SANDBOX_TEAM_SCREEN_LIMIT
+        value: "0"
+      - name: SANDBOX_MAX_COMPUTERS_PER_SPACE
+        value: "0"
+      - name: SANDBOX_SCREEN_NETWORK
+        value: isolated
+      - name: SANDBOX_COMPUTER_EGRESS
+        value: auto
+      - name: LOG_LEVEL
+        value: info
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - rakazo-appdata:/data
+      - rakazo-secrets-supervisor:/run/rakazo-secrets:ro
+  rakazo-migrate:
+    preset: service
+    image:
+      repository: rakazo-migrate
+      tag: latest
+      build_config:
+        context: ./rakazo-migrate
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        value: postgres://rakazo_app:@rakazo-postgres:5432/rakazo
+      - name: DATABASE_MIGRATION_URL
+        value: postgres://rakazo:@rakazo-postgres:5432/rakazo
+    volumes:
+      - rakazo-secrets-migrate:/run/rakazo-secrets:ro
+  rakazo-api:
+    health_check_path: /health
+    preset: service
+    image:
+      repository: rakazo-api
+      tag: latest
+      build_config:
+        context: ./rakazo-api
+        push: server
+    port: "8080"
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: DATABASE_URL
+        value: postgres://rakazo_app:@rakazo-postgres:5432/rakazo
+      - name: DATA_DIR
+        value: /data
+      - name: CONTENT_ENCRYPTION
+        value: on
+      - name: WAKEUP_DRIVER
+        value: graphile
+      - name: AGENT_RUNTIME
+        value: pi
+      - name: API_URL
+        value: ${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}
+      - name: EMAIL_COPY_DIR
+        value: /app/email-copy
+      - name: SECRET_STORE
+        value: encrypted
+      - name: INFISICAL_ALLOW_INSECURE_HTTP
+        value: "false"
+      - name: RAKAZO_LOOPBACK_HOST
+        value: host.docker.internal
+      - name: SANDBOX_PROVIDER
+        value: docker
+      - name: SANDBOX_SUPERVISOR_URL
+        value: http://rakazo-supervisor:7091
+      - name: CLOUD_AGENT_PROVIDER
+        value: none
+      - name: PAYMENT_WALLET_PROVIDER
+        value: none
+      - name: HTTP_PROXY
+        value: ${http_proxy:-}
+      - name: HTTPS_PROXY
+        value: ${https_proxy:-}
+      - name: NO_PROXY
+        value: ${no_proxy:-}
+      - name: http_proxy
+        value: ${HTTP_PROXY:-}
+      - name: https_proxy
+        value: ${HTTPS_PROXY:-}
+      - name: no_proxy
+        value: ${NO_PROXY:-}
+      - name: INGRESS_UPSTREAM_URL
+        value: http://rakazo-api:3101
+      - name: API_HOST
+        value: 0.0.0.0
+      - name: BETTER_AUTH_URL
+        value: ${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}
+      - name: WEB_ORIGIN
+        value: ${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}
+      - name: AUTH_PASSWORD_ENABLED
+        value: "true"
+      - name: AUTH_BREACHED_PASSWORD_CHECK_ENABLED
+        value: "false"
+      - name: OIDC_NAME
+        value: SSO
+      - name: OIDC_SCOPES
+        value: openid email profile
+      - name: OIDC_ALLOW_SIGNUP_BYPASS
+        value: "false"
+    volumes:
+      - rakazo-appdata:/data
+      - rakazo-ingress:/run/ingress
+      - rakazo-secrets-api:/run/rakazo-secrets:ro
+  rakazo-worker:
+    preset: service
+    image:
+      repository: rakazo-worker
+      tag: latest
+      build_config:
+        context: ./rakazo-worker
+        push: server
+    port: "8080"
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: DATABASE_URL
+        value: postgres://rakazo_app:@rakazo-postgres:5432/rakazo
+      - name: DATA_DIR
+        value: /data
+      - name: CONTENT_ENCRYPTION
+        value: on
+      - name: WAKEUP_DRIVER
+        value: graphile
+      - name: AGENT_RUNTIME
+        value: pi
+      - name: API_URL
+        value: ${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}
+      - name: EMAIL_COPY_DIR
+        value: /app/email-copy
+      - name: SECRET_STORE
+        value: encrypted
+      - name: INFISICAL_ALLOW_INSECURE_HTTP
+        value: "false"
+      - name: RAKAZO_LOOPBACK_HOST
+        value: host.docker.internal
+      - name: SANDBOX_PROVIDER
+        value: docker
+      - name: SANDBOX_SUPERVISOR_URL
+        value: http://rakazo-supervisor:7091
+      - name: CLOUD_AGENT_PROVIDER
+        value: none
+      - name: PAYMENT_WALLET_PROVIDER
+        value: none
+      - name: HTTP_PROXY
+        value: ${http_proxy:-}
+      - name: HTTPS_PROXY
+        value: ${https_proxy:-}
+      - name: NO_PROXY
+        value: ${no_proxy:-}
+      - name: http_proxy
+        value: ${HTTP_PROXY:-}
+      - name: https_proxy
+        value: ${HTTPS_PROXY:-}
+      - name: no_proxy
+        value: ${NO_PROXY:-}
+      - name: WEB_ORIGIN
+        value: ${RAKAZO_PUBLIC_URL:-http://127.0.0.1:5173}
+    volumes:
+      - rakazo-appdata:/data
+      - rakazo-secrets-worker:/run/rakazo-secrets:ro
+  rakazo-web:
+    image:
+      repository: rakazo-web
+      tag: latest
+      build_config:
+        context: ./rakazo-web
+        push: server
+    port: "5173"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: RAYON_NUM_THREADS
+        value: "4"
+      - name: API_PROXY_TARGET
+        value: http://rakazo-api:3100
+      - name: RAKAZO_HOST
+        value: localhost
+      - name: RAKAZO_IMAGE_TAG
+        value: v0.15.0
+      - name: RAKAZO_PUBLIC_URL
+        value: https://app.example.com
+    volumes:
+      - rakazo-webassets:/app/apps/web/asset-archive
+      - rakazo-secrets-web:/run/rakazo-secrets:ro
+  rakazo-secrets:
+    preset: service
+    image:
+      repository: rakazo-secrets
+      tag: latest
+      build_config:
+        context: ./rakazo-secrets
+        push: server
+    port: "8080"
+    env:
+      - name: RAKAZO_GENERATED_SECRETS
+        value: POSTGRES_PASSWORD:16:postgres,migrate POSTGRES_APP_PASSWORD:16:migrate,api,worker BETTER_AUTH_SECRET:32:api ENCRYPTION_KEY:32:api,worker SCREEN_PROXY_SECRET:32:api,web SANDBOX_SUPERVISOR_TOKEN:32:api,worker,supervisor
+    volumes:
+      - rakazo-secrets:/secrets
+      - rakazo-secrets-postgres:/services/postgres
+      - rakazo-secrets-migrate:/services/migrate
+      - rakazo-secrets-api:/services/api
+      - rakazo-secrets-worker:/services/worker
+      - rakazo-secrets-web:/services/web
+      - rakazo-secrets-supervisor:/services/supervisor

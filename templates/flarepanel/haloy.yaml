@@ -1,0 +1,145 @@
+name: flarepanel
+server: localhost
+targets:
+  flarepanel-redis:
+    preset: database
+    image:
+      repository: flarepanel-redis
+      tag: latest
+      build_config:
+        context: ./flarepanel-redis
+        push: server
+    port: "6379"
+    volumes:
+      - flarepanel-redis-data:/data
+  flarepanel-clickhouse:
+    preset: database
+    image:
+      repository: flarepanel-clickhouse
+      tag: latest
+      build_config:
+        context: ./flarepanel-clickhouse
+        push: server
+    port: "8123"
+    env:
+      - name: CLICKHOUSE_DB
+        value: flarepanel
+      - name: CLICKHOUSE_SKIP_USER_SETUP
+        value: "1"
+    volumes:
+      - flarepanel-clickhouse-data:/var/lib/clickhouse
+  flarepanel-redpanda:
+    preset: service
+    image:
+      repository: flarepanel-redpanda
+      tag: latest
+      build_config:
+        context: ./flarepanel-redpanda
+        push: server
+    port: "8080"
+    volumes:
+      - flarepanel-redpanda-data:/var/lib/redpanda/data
+  flarepanel-migrate:
+    preset: service
+    image:
+      repository: flarepanel-migrate
+      tag: latest
+      build_config:
+        context: ./flarepanel-migrate
+        push: server
+    port: "8080"
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: SELF_HOSTED
+        value: "true"
+      - name: DATABASE_URL
+        value: file:/data/flarepanel.db
+      - name: CLICKHOUSE_URL
+        value: http://flarepanel-clickhouse:8123/flarepanel
+      - name: REDIS_URL
+        value: redis://flarepanel-redis:6379
+      - name: KAFKA_BROKERS
+        value: flarepanel-redpanda:9092
+      - name: API_URL
+        value: https://app.example.com/api
+      - name: DASHBOARD_URL
+        value: https://app.example.com
+      - name: COOKIE_SECRET
+        from:
+          env: COOKIE_SECRET
+      - name: ENCRYPTION_KEY
+        from:
+          env: ENCRYPTION_KEY
+      - name: TRUSTED_IP_HEADER_ORDER
+        value: x-forwarded-for
+      - name: ALLOW_REGISTRATION
+        value: "false"
+      - name: ALLOW_INVITATION
+        value: "true"
+    volumes:
+      - flarepanel-app-data:/data
+  flarepanel-app:
+    health_check_path: /healthcheck
+    preset: service
+    image: ghcr.io/flarepanel-dev/flarepanel-api:1.0.0
+    port: "3000"
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: SELF_HOSTED
+        value: "true"
+      - name: DATABASE_URL
+        value: file:/data/flarepanel.db
+      - name: CLICKHOUSE_URL
+        value: http://flarepanel-clickhouse:8123/flarepanel
+      - name: REDIS_URL
+        value: redis://flarepanel-redis:6379
+      - name: KAFKA_BROKERS
+        value: flarepanel-redpanda:9092
+      - name: API_URL
+        value: https://app.example.com/api
+      - name: DASHBOARD_URL
+        value: https://app.example.com
+      - name: COOKIE_SECRET
+        from:
+          env: COOKIE_SECRET
+      - name: ENCRYPTION_KEY
+        from:
+          env: ENCRYPTION_KEY
+      - name: TRUSTED_IP_HEADER_ORDER
+        value: x-forwarded-for
+      - name: ALLOW_REGISTRATION
+        value: "false"
+      - name: ALLOW_INVITATION
+        value: "true"
+      - name: ROLE
+        value: all
+    volumes:
+      - flarepanel-app-data:/data
+  flarepanel-dashboard:
+    preset: service
+    image: ghcr.io/flarepanel-dev/flarepanel-dashboard:1.0.0
+    port: "3000"
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: SELF_HOSTED
+        value: "true"
+      - name: API_URL
+        value: https://app.example.com/api
+      - name: API_URL_SSR
+        value: http://flarepanel-app:3000
+      - name: DASHBOARD_URL
+        value: https://app.example.com
+  flarepanel-gateway:
+    image:
+      repository: flarepanel-gateway
+      tag: latest
+      build_config:
+        context: ./flarepanel-gateway
+        push: server
+    port: "80"
+    health_check_path: /_gateway_health
+    domains:
+      - domain: app.example.com

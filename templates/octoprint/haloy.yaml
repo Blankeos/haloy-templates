@@ -1,0 +1,13 @@
+name: octoprint
+server: localhost
+targets:
+  octoprint:
+    image: octoprint/octoprint:1.11.8
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: UTC
+    volumes:
+      - octoprint-octoprint-data:/octoprint

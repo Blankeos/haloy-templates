@@ -1,0 +1,10 @@
+name: enterplace
+server: localhost
+targets:
+  enterplace:
+    image: ghcr.io/eliransu/enterplace:0.2.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - enterplace-enterplace-data:/var/lib/enterplace

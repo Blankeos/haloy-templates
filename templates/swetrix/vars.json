@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "SECRET_KEY_BASE": "base64:48",
+    "CLICKHOUSE_PASSWORD": "password:32",
+    "REDIS_PASSWORD": "password:32"
+  },
+  "derived": {}
+}

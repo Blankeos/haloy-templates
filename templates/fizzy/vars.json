@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "SECRET_KEY_BASE": "password:64"
+  },
+  "derived": {}
+}

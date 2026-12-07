@@ -1,0 +1,21 @@
+name: orbit-coollabs
+server: localhost
+targets:
+  orbit-coollabs-orbit:
+    image: ghcr.io/coollabsio/orbit:0.3.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ORBIT_ENV
+        value: production
+      - name: ORBIT_PUBLIC_ORIGIN
+        value: https://app.example.com
+      - name: ORBIT_TRUSTED_PROXIES
+        value: 127.0.0.1/32,10.0.0.0/8,172.16.0.0/12,192.168.0.0/16
+      - name: ORBIT_APP_KEY
+        from:
+          env: APP_KEY
+    volumes:
+      - orbit-coollabs-orbit-data:/var/lib/orbit
+      - orbit-coollabs-orbit-backups:/var/backups/orbit

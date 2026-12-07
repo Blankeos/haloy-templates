@@ -1,0 +1,14 @@
+name: kavel-image-starter
+server: localhost
+targets:
+  kavel-image-starter:
+    health_check_path: /health
+    image: san8888/kavel-image-starter:1.0.1
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PORT
+        value: "3000"
+      - name: KAVEL_MODEL
+        value: kavel-image-v1

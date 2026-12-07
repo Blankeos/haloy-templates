@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "SECRET_KEY": "hash:32"
+  },
+  "derived": {}
+}

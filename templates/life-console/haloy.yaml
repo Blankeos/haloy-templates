@@ -1,0 +1,40 @@
+name: life-console
+server: localhost
+targets:
+  life-console-app:
+    image: ghcr.io/tj-coding/life-console:0.2.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_URL
+        from:
+          env: LIFE_CONSOLE_APP__DATABASE_URL
+      - name: APP_URL
+        value: https://app.example.com
+      - name: TRUST_PROXY
+        value: "1"
+      - name: SIGNUPS
+        value: open
+      - name: AUTH_PASSWORD
+        value: on
+      - name: UPDATE_CHECK
+        value: off
+      - name: BACKUP_DIR
+        value: /backups
+    volumes:
+      - life-console-backups:/backups
+  life-console-db:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: lifeconsole
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: lifeconsole
+    volumes:
+      - life-console-db:/var/lib/postgresql/data

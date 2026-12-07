@@ -1,0 +1,22 @@
+name: pg-pinecone
+server: localhost
+targets:
+  pg-pinecone:
+    preset: service
+    image:
+      repository: pg-pinecone
+      tag: latest
+      build_config:
+        context: ./pg-pinecone
+        push: server
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: admin
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: postgres
+    volumes:
+      - pg-pinecone-pg-pinecone-data:/var/lib/postgresql

@@ -1,0 +1,27 @@
+name: cap-captcha
+server: localhost
+targets:
+  cap-captcha:
+    image: tiago2/cap:4.0.22
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ADMIN_KEY
+        from:
+          env: ADMIN_KEY
+      - name: REDIS_URL
+        value: redis://cap-captcha-valkey:6379
+    volumes:
+      - cap-captcha-cap-data:/usr/src/app/data
+  cap-captcha-valkey:
+    preset: database
+    image:
+      repository: cap-captcha-valkey
+      tag: latest
+      build_config:
+        context: ./cap-captcha-valkey
+        push: server
+    port: "6379"
+    volumes:
+      - cap-captcha-valkey-data:/data

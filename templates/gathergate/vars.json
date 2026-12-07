@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "MASTER_KEY": "hash:64"
+  },
+  "derived": {}
+}

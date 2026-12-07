@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "SESSION_SECRET": "hash:64"
+  },
+  "derived": {
+    "NEWAPI__SQL_DSN": "postgres://newapi:${DB_PASSWORD}@newapi-postgresql:5432/newapi?sslmode=disable&TimeZone=UTC"
+  }
+}

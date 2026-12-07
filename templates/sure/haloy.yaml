@@ -1,0 +1,101 @@
+name: sure
+server: localhost
+targets:
+  sure:
+    health_check_path: /up
+    image: ghcr.io/we-promise/sure:0.7.6-hotfix.2
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: APP_DOMAIN
+        value: app.example.com
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: POSTGRES_USER
+        value: sure
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: sure
+      - name: REDIS_URL
+        value: redis://sure-redis:6379/1
+      - name: DB_HOST
+        value: sure-postgresql
+      - name: DB_PORT
+        value: "5432"
+      - name: SELF_HOSTED
+        value: "true"
+      - name: RAILS_FORCE_SSL
+        value: "false"
+      - name: RAILS_ASSUME_SSL
+        value: "false"
+      - name: ONBOARDING_STATE
+        value: open
+    volumes:
+      - sure-sure-app-storage:/rails/storage
+  sure-worker:
+    preset: service
+    image:
+      repository: sure-worker
+      tag: latest
+      build_config:
+        context: ./sure-worker
+        push: server
+    port: "8080"
+    env:
+      - name: APP_DOMAIN
+        value: app.example.com
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: POSTGRES_USER
+        value: sure
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: sure
+      - name: REDIS_URL
+        value: redis://sure-redis:6379/1
+      - name: DB_HOST
+        value: sure-postgresql
+      - name: DB_PORT
+        value: "5432"
+      - name: SELF_HOSTED
+        value: "true"
+      - name: RAILS_FORCE_SSL
+        value: "false"
+      - name: RAILS_ASSUME_SSL
+        value: "false"
+      - name: ONBOARDING_STATE
+        value: open
+    volumes:
+      - sure-sure-app-storage:/rails/storage
+  sure-postgresql:
+    preset: database
+    image: postgres:16.16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: sure
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: sure
+    volumes:
+      - sure-sure-postgresql-data:/var/lib/postgresql/data
+  sure-redis:
+    preset: database
+    image:
+      repository: sure-redis
+      tag: latest
+      build_config:
+        context: ./sure-redis
+        push: server
+    port: "6379"
+    volumes:
+      - sure-sure-redis:/data

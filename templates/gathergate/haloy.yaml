@@ -1,0 +1,29 @@
+name: gathergate
+server: localhost
+targets:
+  gathergate:
+    health_check_path: /healthz
+    image: ghcr.io/faas19/gathergate:1.1.1
+    port: "3080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: HOST
+        value: 0.0.0.0
+      - name: PORT
+        value: "3080"
+      - name: DATA_DIR
+        value: /data
+      - name: TRUST_PROXY
+        value: "true"
+      - name: BASE_URL
+        value: https://app.example.com
+      - name: MASTER_KEY
+        from:
+          env: MASTER_KEY
+      - name: TZ
+        value: UTC
+    volumes:
+      - gathergate-gathergate-data:/data

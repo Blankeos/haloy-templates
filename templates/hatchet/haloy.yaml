@@ -1,0 +1,39 @@
+name: hatchet
+server: localhost
+targets:
+  hatchet:
+    image: ghcr.io/hatchet-dev/hatchet/hatchet-lite:v0.120.24
+    port: "8888"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_URL
+        from:
+          env: HATCHET__DATABASE_URL
+      - name: SERVER_GRPC_BIND_ADDRESS
+        value: 0.0.0.0
+      - name: SERVER_GRPC_INSECURE
+        value: "true"
+      - name: SERVER_URL
+        value: https://app.example.com
+      - name: SERVER_AUTH_COOKIE_DOMAIN
+        value: app.example.com
+  hatchet-postgres:
+    preset: database
+    image:
+      repository: hatchet-postgres
+      tag: latest
+      build_config:
+        context: ./hatchet-postgres
+        push: server
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: hatchet
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: hatchet
+    volumes:
+      - hatchet-hatchet-data:/var/lib/postgresql/data

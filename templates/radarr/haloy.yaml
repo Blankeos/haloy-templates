@@ -1,0 +1,19 @@
+name: radarr
+server: localhost
+targets:
+  radarr:
+    image: linuxserver/radarr:7.0.3
+    port: "7878"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: UTC
+    volumes:
+      - radarr-config:/config
+      - /path/to/movies:/movies
+      - /path/to/downloads:/downloads

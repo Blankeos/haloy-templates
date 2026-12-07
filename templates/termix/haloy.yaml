@@ -1,0 +1,13 @@
+name: termix
+server: localhost
+targets:
+  termix:
+    image: ghcr.io/termix-ssh/termix:26.11.1
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PORT
+        value: "8080"
+    volumes:
+      - termix-termix-data:/app/data

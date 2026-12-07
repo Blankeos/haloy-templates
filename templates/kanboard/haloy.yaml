@@ -1,0 +1,14 @@
+name: kanboard
+server: localhost
+targets:
+  kanboard:
+    image: kanboard/kanboard:v1.2.58
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: UTC
+    volumes:
+      - kanboard-data:/var/www/app/data
+      - kanboard-plugins:/var/www/app/plugins
