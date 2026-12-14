@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "SETUP_TOKEN": "password:48",
+    "MASTER_KEY": "base64:32"
+  },
+  "derived": {}
+}

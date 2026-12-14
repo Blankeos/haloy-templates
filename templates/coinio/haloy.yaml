@@ -1,0 +1,10 @@
+name: coinio
+server: localhost
+targets:
+  coinio:
+    image: ghcr.io/getcoinio/coinio:0.4.1
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - coinio-coinio-data:/data

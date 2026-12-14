@@ -1,0 +1,21 @@
+name: sessy
+server: localhost
+targets:
+  sessy:
+    image: ghcr.io/marckohlbrugge/sessy:sha-10e2f64
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: HTTP_AUTH_USERNAME
+        value: admin
+      - name: HTTP_AUTH_PASSWORD
+        from:
+          env: HTTP_AUTH_PASSWORD
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: DISABLE_SSL
+        value: "true"
+    volumes:
+      - sessy-sessy-storage:/rails/storage

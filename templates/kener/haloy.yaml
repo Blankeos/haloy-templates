@@ -8,7 +8,7 @@ targets:
     volumes:
       - kener-redis-data:/data
   kener:
-    image: rajnandan1/kener:4.1.1
+    image: rajnandan1/kener:4.2.3
     port: "3000"
     domains:
       - domain: app.example.com

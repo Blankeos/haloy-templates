@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "APP_SECRET": "hash:64",
+    "POSTGRES_PASSWORD": "hash:48"
+  },
+  "derived": {
+    "WRENLORE__DATABASE_URL": "postgresql://wrenlore:${POSTGRES_PASSWORD}@wrenlore-db:5432/wrenlore"
+  }
+}

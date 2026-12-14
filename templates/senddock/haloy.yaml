@@ -23,7 +23,7 @@ targets:
       - senddock-redisdata:/data
   senddock:
     health_check_path: /health
-    image: ghcr.io/arkhe-systems/senddock:0.8.3
+    image: ghcr.io/senddock/senddock:0.8.3
     port: "8080"
     domains:
       - domain: app.example.com

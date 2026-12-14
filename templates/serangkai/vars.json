@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "ADMIN_PASSWORD": "password:32",
+    "JWT_SECRET": "hash:32",
+    "SHARE_SECRET": "hash:32"
+  },
+  "derived": {}
+}

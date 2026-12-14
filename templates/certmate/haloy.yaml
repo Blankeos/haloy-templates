@@ -3,7 +3,7 @@ server: localhost
 targets:
   certmate:
     health_check_path: /health
-    image: fabriziosalmi/certmate:2.21.3
+    image: fabriziosalmi/certmate:2.60.0
     port: "8000"
     domains:
       - domain: app.example.com

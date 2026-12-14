@@ -1,0 +1,15 @@
+name: fontego
+server: localhost
+targets:
+  fontego:
+    image: ghcr.io/fontego-ai/fontego-server:0.4.0
+    port: "8740"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: FONTEGO_PUBLIC_URL
+        value: https://app.example.com
+      - name: FONTEGO_CLIENT_IP_HEADER
+        value: x-real-ip
+    volumes:
+      - fontego-fontego-data:/data

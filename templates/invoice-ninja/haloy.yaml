@@ -1,0 +1,97 @@
+name: invoice-ninja
+server: localhost
+targets:
+  invoice-ninja-app:
+    preset: service
+    image:
+      repository: invoice-ninja-app
+      tag: latest
+      build_config:
+        context: ./invoice-ninja-app
+        push: server
+    port: "8080"
+    env:
+      - name: APP_ENV
+        value: production
+      - name: APP_DEBUG
+        value: "false"
+      - name: APP_URL
+        value: https://app.example.com
+      - name: APP_KEY
+        from:
+          env: APP_KEY
+      - name: REQUIRE_HTTPS
+        value: "false"
+      - name: TRUSTED_PROXIES
+        value: "*"
+      - name: PDF_GENERATOR
+        value: snappdf
+      - name: CACHE_DRIVER
+        value: redis
+      - name: QUEUE_CONNECTION
+        value: redis
+      - name: SESSION_DRIVER
+        value: redis
+      - name: REDIS_HOST
+        value: invoice-ninja-redis
+      - name: REDIS_PASSWORD
+        value: "null"
+      - name: FILESYSTEM_DISK
+        value: debian_docker
+      - name: DB_CONNECTION
+        value: mysql
+      - name: DB_HOST
+        value: invoice-ninja-mysql
+      - name: DB_PORT
+        value: "3306"
+      - name: DB_DATABASE
+        value: ninja
+      - name: DB_USERNAME
+        value: ninja
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: IN_USER_EMAIL
+        value: admin@app.example.com
+      - name: IN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+    volumes:
+      - invoice-ninja-app-public:/var/www/html/public
+      - invoice-ninja-app-storage:/var/www/html/storage
+  invoice-ninja-server:
+    image:
+      repository: invoice-ninja-server
+      tag: latest
+      build_config:
+        context: ./invoice-ninja-server
+        push: server
+    port: "80"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - invoice-ninja-app-public:/var/www/html/public:ro
+      - invoice-ninja-app-storage:/var/www/html/storage:ro
+  invoice-ninja-mysql:
+    preset: database
+    image: mysql:8
+    port: "3306"
+    env:
+      - name: MYSQL_DATABASE
+        value: ninja
+      - name: MYSQL_USER
+        value: ninja
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: MYSQL_ROOT_PASSWORD
+        from:
+          env: DB_ROOT_PASSWORD
+    volumes:
+      - invoice-ninja-mysql-data:/var/lib/mysql
+  invoice-ninja-redis:
+    preset: database
+    image: redis:7-alpine
+    port: "6379"
+    volumes:
+      - invoice-ninja-redis-data:/data

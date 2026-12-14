@@ -1,0 +1,49 @@
+name: grimmory
+server: localhost
+targets:
+  grimmory:
+    image: grimmory/grimmory:v3.5.1
+    port: "6060"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: USER_ID
+        value: "1000"
+      - name: GROUP_ID
+        value: "1000"
+      - name: TZ
+        value: Etc/UTC
+      - name: DATABASE_URL
+        value: jdbc:mariadb://grimmory-mariadb:3306/grimmory?useSSL=false&allowPublicKeyRetrieval=true
+      - name: DATABASE_USERNAME
+        value: grimmory
+      - name: DATABASE_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - grimmory-grimmory-data:/app/data
+      - grimmory-grimmory-books:/books
+      - grimmory-grimmory-bookdrop:/bookdrop
+  grimmory-mariadb:
+    preset: database
+    image: lscr.io/linuxserver/mariadb:11.4.5
+    port: "3306"
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: Etc/UTC
+      - name: MYSQL_ROOT_PASSWORD
+        from:
+          env: DB_ROOT_PASSWORD
+      - name: MYSQL_DATABASE
+        value: grimmory
+      - name: MYSQL_USER
+        value: grimmory
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - grimmory-grimmory-mariadb:/config

@@ -1,0 +1,20 @@
+name: cryptgeon
+server: localhost
+targets:
+  cryptgeon:
+    image: cupcakearmy/cryptgeon:2.9.3
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SIZE_LIMIT
+        value: 4 MiB
+  cryptgeon-redis:
+    preset: database
+    image:
+      repository: cryptgeon-redis
+      tag: latest
+      build_config:
+        context: ./cryptgeon-redis
+        push: server
+    port: "6379"

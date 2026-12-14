@@ -1,0 +1,84 @@
+name: swetrix
+server: localhost
+targets:
+  swetrix:
+    health_check_path: /ping
+    preset: service
+    image:
+      repository: swetrix
+      tag: latest
+      build_config:
+        context: ./swetrix
+        push: server
+    port: "8080"
+    env:
+      - name: BASE_URL
+        value: https://app.example.com
+  swetrix-api:
+    health_check_path: /ping
+    preset: service
+    image:
+      repository: swetrix-api
+      tag: latest
+      build_config:
+        context: ./swetrix-api
+        push: server
+    port: "8080"
+    env:
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: DISABLE_REGISTRATION
+        value: "false"
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_MOCK
+        value: "false"
+      - name: REDIS_HOST
+        value: swetrix-redis
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+      - name: CLICKHOUSE_HOST
+        value: http://swetrix-clickhouse
+      - name: CLICKHOUSE_USER
+        value: default
+      - name: CLICKHOUSE_PORT
+        value: "8123"
+      - name: CLICKHOUSE_DATABASE
+        value: analytics
+      - name: CLICKHOUSE_PASSWORD
+        from:
+          env: CLICKHOUSE_PASSWORD
+  swetrix-redis:
+    preset: database
+    image: redis:8.10.3-alpine
+    port: "6379"
+    env:
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REDIS_USER
+        value: default
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+  swetrix-clickhouse:
+    health_check_path: /ping
+    preset: database
+    image: clickhouse/clickhouse-server:26.8.36.3-alpine
+    port: "8123"
+    env:
+      - name: CLICKHOUSE_DB
+        value: analytics
+      - name: CLICKHOUSE_USER
+        value: default
+      - name: CLICKHOUSE_PASSWORD
+        from:
+          env: CLICKHOUSE_PASSWORD
+    volumes:
+      - swetrix-swetrix-events-data:/var/lib/clickhouse
+  swetrix-nginx-proxy:
+    image: nginx:1.31.8-alpine
+    port: "80"
+    domains:
+      - domain: app.example.com

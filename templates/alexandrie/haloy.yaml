@@ -1,0 +1,107 @@
+name: alexandrie
+server: localhost
+targets:
+  alexandrie:
+    image: ghcr.io/smaug6739/alexandrie-frontend:v8.14.4
+    port: "8200"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PORT
+        value: "8200"
+      - name: NUXT_PUBLIC_CONFIG_DISABLE_SIGNUP_PAGE
+        value: "false"
+      - name: NUXT_PUBLIC_CONFIG_DISABLE_LANDING_PAGE
+        value: "false"
+      - name: NUXT_PUBLIC_BASE_API
+        value: https://app.example.com
+      - name: NUXT_PUBLIC_BASE_CDN
+        value: https://app.example.com
+      - name: NUXT_PUBLIC_CDN_ENDPOINT
+        value: /alexandrie/
+      - name: NUXT_PUBLIC_BASE_URL
+        value: https://app.example.com
+  alexandrie-backend:
+    image: ghcr.io/smaug6739/alexandrie-backend:v8.14.4
+    port: "8201"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BACKEND_PORT
+        value: "8201"
+      - name: GIN_MODE
+        value: release
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: COOKIE_DOMAIN
+        value: app.example.com
+      - name: FRONTEND_URL
+        value: https://app.example.com
+      - name: ALLOW_UNSECURE
+        value: "false"
+      - name: CONFIG_DISABLE_SIGNUP
+        value: "false"
+      - name: CONFIG_DISABLE_NATIVE_LOGIN
+        value: "false"
+      - name: DATABASE_HOST
+        value: alexandrie-mysql
+      - name: DATABASE_PORT
+        value: "3306"
+      - name: DATABASE_NAME
+        value: alexandrie
+      - name: DATABASE_USER
+        value: alexandrie
+      - name: DATABASE_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: MINIO_ENDPOINT
+        value: alexandrie-rustfs:9000
+      - name: MINIO_PUBLIC_URL
+        value: https://app.example.com
+      - name: MINIO_SECURE
+        value: "false"
+      - name: MINIO_INSECURE_TLS
+        value: "false"
+      - name: MINIO_ACCESSKEY
+        value: alexandrie-key
+      - name: MINIO_SECRETKEY
+        from:
+          env: S3_SECRET_KEY
+      - name: MINIO_BUCKET
+        value: alexandrie
+  alexandrie-mysql:
+    preset: database
+    image: mysql:8.0
+    port: "3306"
+    env:
+      - name: MYSQL_ROOT_PASSWORD
+        from:
+          env: DB_ROOT_PASSWORD
+      - name: MYSQL_DATABASE
+        value: alexandrie
+      - name: MYSQL_USER
+        value: alexandrie
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - alexandrie-mysql-data:/var/lib/mysql
+  alexandrie-rustfs:
+    health_check_path: /health
+    preset: service
+    image: rustfs/rustfs:1.0.7
+    port: "9000"
+    env:
+      - name: RUSTFS_ACCESS_KEY
+        value: alexandrie-key
+      - name: RUSTFS_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: RUSTFS_CONSOLE_ENABLE
+        value: "false"
+      - name: RUSTFS_LOG_LEVEL
+        value: info
+    volumes:
+      - alexandrie-rustfs-data:/data
+      - alexandrie-rustfs-logs:/logs

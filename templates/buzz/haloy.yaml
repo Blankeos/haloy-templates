@@ -1,0 +1,141 @@
+name: buzz
+server: localhost
+targets:
+  buzz:
+    image: ghcr.io/block/buzz:0.3.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BUZZ_BIND_ADDR
+        value: 0.0.0.0:3000
+      - name: BUZZ_HEALTH_PORT
+        value: "8080"
+      - name: BUZZ_METRICS_PORT
+        value: "9102"
+      - name: DATABASE_URL
+        from:
+          env: BUZZ__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: BUZZ__REDIS_URL
+      - name: BUZZ_S3_ENDPOINT
+        value: http://buzz-minio:9000
+      - name: BUZZ_S3_ADDRESSING_STYLE
+        value: path
+      - name: BUZZ_S3_ACCESS_KEY
+        from:
+          env: S3_ACCESS_KEY
+      - name: BUZZ_S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: BUZZ_S3_BUCKET
+        value: buzz-media
+      - name: BUZZ_GIT_REPO_PATH
+        value: /data/git
+      - name: BUZZ_AUTO_MIGRATE
+        value: "true"
+      - name: BUZZ_GIT_CONFORMANCE_PROBE
+        value: "true"
+      - name: BUZZ_DOMAIN
+        value: app.example.com
+      - name: RELAY_URL
+        value: wss://app.example.com
+      - name: BUZZ_MEDIA_BASE_URL
+        value: https://app.example.com/media
+      - name: BUZZ_MEDIA_SERVER_DOMAIN
+        value: app.example.com
+      - name: BUZZ_CORS_ORIGINS
+        value: https://app.example.com
+      - name: BUZZ_REQUIRE_AUTH_TOKEN
+        value: "true"
+      - name: BUZZ_REQUIRE_RELAY_MEMBERSHIP
+        value: "true"
+      - name: BUZZ_ALLOW_NIP_OA_AUTH
+        value: "true"
+      - name: BUZZ_PUSH_ENABLED
+        value: "false"
+      - name: BUZZ_RELAY_PRIVATE_KEY
+        from:
+          env: RELAY_PRIVATE_KEY
+      - name: BUZZ_GIT_HOOK_HMAC_SECRET
+        from:
+          env: GIT_HOOK_HMAC_SECRET
+      - name: RUST_LOG
+        value: info
+    volumes:
+      - buzz-buzz-git-data:/data/git
+  buzz-postgres:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: buzz
+      - name: POSTGRES_USER
+        value: buzz
+      - name: POSTGRES_PASSWORD
+        from:
+          env: PG_PASSWORD
+      - name: PGDATA
+        value: /var/lib/postgresql/data/pgdata
+    volumes:
+      - buzz-buzz-postgres-data:/var/lib/postgresql/data
+  buzz-redis:
+    preset: database
+    image:
+      repository: buzz-redis
+      tag: latest
+      build_config:
+        context: ./buzz-redis
+        push: server
+    port: "6379"
+    env:
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+    volumes:
+      - buzz-buzz-redis-data:/data
+  buzz-minio:
+    health_check_path: /minio/health/live
+    preset: service
+    image:
+      repository: buzz-minio
+      tag: latest
+      build_config:
+        context: ./buzz-minio
+        push: server
+    port: "8080"
+    env:
+      - name: MINIO_ROOT_USER
+        from:
+          env: S3_ACCESS_KEY
+      - name: MINIO_ROOT_PASSWORD
+        from:
+          env: S3_SECRET_KEY
+    volumes:
+      - buzz-buzz-minio-data:/data
+  buzz-minio-init:
+    preset: service
+    image:
+      repository: buzz-minio-init
+      tag: latest
+      build_config:
+        context: ./buzz-minio-init
+        push: server
+    port: "8080"
+    env:
+      - name: BUZZ_S3_ACCESS_KEY
+        from:
+          env: S3_ACCESS_KEY
+      - name: BUZZ_S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY
+      - name: BUZZ_S3_BUCKET
+        value: buzz-media
+      - name: S3_ACCESS_KEY
+        from:
+          env: S3_ACCESS_KEY
+      - name: S3_SECRET_KEY
+        from:
+          env: S3_SECRET_KEY

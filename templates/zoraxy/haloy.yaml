@@ -1,0 +1,10 @@
+name: zoraxy
+server: localhost
+targets:
+  zoraxy:
+    image: zoraxydocker/zoraxy:v3.3.5
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - zoraxy-zoraxy-config:/opt/zoraxy/config

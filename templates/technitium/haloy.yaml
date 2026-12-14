@@ -1,0 +1,10 @@
+name: technitium
+server: localhost
+targets:
+  technitium:
+    image: technitium/dns-server:15.6.2
+    port: "5380"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - technitium-technitium-config:/etc/dns-server

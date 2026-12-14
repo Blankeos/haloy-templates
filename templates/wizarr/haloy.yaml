@@ -1,0 +1,21 @@
+name: wizarr
+server: localhost
+targets:
+  wizarr:
+    image: ghcr.io/wizarrrr/wizarr:v2026.12.0
+    port: "5690"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: DISABLE_BUILTIN_AUTH
+        value: "false"
+      - name: TZ
+        value: Africa/Cairo
+      - name: APP_URL
+        value: https://app.example.com
+    volumes:
+      - wizarr-wizarr-data:/data

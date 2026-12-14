@@ -1,0 +1,307 @@
+name: relaticle
+server: localhost
+targets:
+  relaticle:
+    health_check_path: /up
+    image: ghcr.io/relaticle/relaticle:3.12.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: APP_NAME
+        value: Relaticle
+      - name: APP_ENV
+        value: production
+      - name: APP_KEY
+        from:
+          env: RELATICLE__APP_KEY
+      - name: APP_DEBUG
+        value: "false"
+      - name: APP_TIMEZONE
+        value: UTC
+      - name: APP_URL
+        value: https://app.example.com
+      - name: TRUSTED_HOSTS
+        value: localhost
+      - name: HSTS_MAX_AGE
+        value: "15552000"
+      - name: HSTS_INCLUDE_SUBDOMAINS
+        value: "false"
+      - name: CSP_MODE
+        value: enforce
+      - name: SYSADMIN_SESSION_DRIVER
+        value: database
+      - name: SYSADMIN_SESSION_CONNECTION
+        value: "null"
+      - name: SYSADMIN_SESSION_LIFETIME
+        value: "60"
+      - name: SYSADMIN_SESSION_EXPIRE_ON_CLOSE
+        value: "true"
+      - name: REQUIRE_EMAIL_VERIFICATION
+        value: "true"
+      - name: LOG_CHANNEL
+        value: stderr
+      - name: LOG_LEVEL
+        value: warning
+      - name: DB_CONNECTION
+        value: pgsql
+      - name: DB_HOST
+        value: relaticle-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_DATABASE
+        value: relaticle
+      - name: DB_USERNAME
+        value: relaticle
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: REDIS_HOST
+        value: relaticle-redis
+      - name: REDIS_PASSWORD
+        value: "null"
+      - name: REDIS_PORT
+        value: "6379"
+      - name: CACHE_STORE
+        value: redis
+      - name: SESSION_DRIVER
+        value: redis
+      - name: QUEUE_CONNECTION
+        value: redis
+      - name: BROADCAST_CONNECTION
+        value: reverb
+      - name: BROADCAST_REVERB_HOST
+        value: relaticle-reverb
+      - name: BROADCAST_REVERB_PORT
+        value: "8080"
+      - name: BROADCAST_REVERB_SCHEME
+        value: http
+      - name: CHAT_RATE_LIMIT_PER_MINUTE
+        value: "60"
+      - name: MAIL_MAILER
+        value: log
+      - name: MAIL_PORT
+        value: "587"
+      - name: MAIL_ENCRYPTION
+        value: tls
+      - name: MAIL_FROM_ADDRESS
+        value: hello@example.com
+      - name: MAIL_FROM_NAME
+        value: Relaticle
+      - name: AUTORUN_ENABLED
+        value: "true"
+      - name: AUTORUN_LARAVEL_MIGRATION
+        value: "true"
+      - name: AUTORUN_LARAVEL_MIGRATION_ISOLATION
+        value: "true"
+    volumes:
+      - relaticle-storage:/var/www/html/storage/app
+  relaticle-horizon:
+    preset: service
+    image:
+      repository: relaticle-horizon
+      tag: latest
+      build_config:
+        context: ./relaticle-horizon
+        push: server
+    port: "8080"
+    env:
+      - name: APP_NAME
+        value: Relaticle
+      - name: APP_ENV
+        value: production
+      - name: APP_KEY
+        from:
+          env: RELATICLE_HORIZON__APP_KEY
+      - name: APP_DEBUG
+        value: "false"
+      - name: APP_URL
+        value: https://app.example.com
+      - name: SYSADMIN_SESSION_DRIVER
+        value: database
+      - name: SYSADMIN_SESSION_CONNECTION
+        value: "null"
+      - name: SYSADMIN_SESSION_LIFETIME
+        value: "60"
+      - name: SYSADMIN_SESSION_EXPIRE_ON_CLOSE
+        value: "true"
+      - name: REQUIRE_EMAIL_VERIFICATION
+        value: "true"
+      - name: LOG_CHANNEL
+        value: stderr
+      - name: DB_CONNECTION
+        value: pgsql
+      - name: DB_HOST
+        value: relaticle-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_DATABASE
+        value: relaticle
+      - name: DB_USERNAME
+        value: relaticle
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: REDIS_HOST
+        value: relaticle-redis
+      - name: REDIS_PASSWORD
+        value: "null"
+      - name: REDIS_PORT
+        value: "6379"
+      - name: CACHE_STORE
+        value: redis
+      - name: QUEUE_CONNECTION
+        value: redis
+      - name: BROADCAST_CONNECTION
+        value: reverb
+      - name: BROADCAST_REVERB_HOST
+        value: relaticle-reverb
+      - name: BROADCAST_REVERB_PORT
+        value: "8080"
+      - name: BROADCAST_REVERB_SCHEME
+        value: http
+      - name: AUTORUN_ENABLED
+        value: "false"
+    volumes:
+      - relaticle-storage:/var/www/html/storage/app
+  relaticle-scheduler:
+    preset: service
+    image:
+      repository: relaticle-scheduler
+      tag: latest
+      build_config:
+        context: ./relaticle-scheduler
+        push: server
+    port: "8080"
+    env:
+      - name: APP_NAME
+        value: Relaticle
+      - name: APP_ENV
+        value: production
+      - name: APP_KEY
+        from:
+          env: RELATICLE_SCHEDULER__APP_KEY
+      - name: APP_DEBUG
+        value: "false"
+      - name: APP_URL
+        value: https://app.example.com
+      - name: SYSADMIN_SESSION_DRIVER
+        value: database
+      - name: SYSADMIN_SESSION_CONNECTION
+        value: "null"
+      - name: SYSADMIN_SESSION_LIFETIME
+        value: "60"
+      - name: SYSADMIN_SESSION_EXPIRE_ON_CLOSE
+        value: "true"
+      - name: REQUIRE_EMAIL_VERIFICATION
+        value: "true"
+      - name: LOG_CHANNEL
+        value: stderr
+      - name: DB_CONNECTION
+        value: pgsql
+      - name: DB_HOST
+        value: relaticle-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_DATABASE
+        value: relaticle
+      - name: DB_USERNAME
+        value: relaticle
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: REDIS_HOST
+        value: relaticle-redis
+      - name: REDIS_PASSWORD
+        value: "null"
+      - name: REDIS_PORT
+        value: "6379"
+      - name: CACHE_STORE
+        value: redis
+      - name: QUEUE_CONNECTION
+        value: redis
+      - name: BROADCAST_CONNECTION
+        value: reverb
+      - name: BROADCAST_REVERB_HOST
+        value: relaticle-reverb
+      - name: BROADCAST_REVERB_PORT
+        value: "8080"
+      - name: BROADCAST_REVERB_SCHEME
+        value: http
+      - name: AUTORUN_ENABLED
+        value: "false"
+    volumes:
+      - relaticle-storage:/var/www/html/storage/app
+  relaticle-reverb:
+    preset: service
+    image:
+      repository: relaticle-reverb
+      tag: latest
+      build_config:
+        context: ./relaticle-reverb
+        push: server
+    port: "8080"
+    env:
+      - name: APP_NAME
+        value: Relaticle
+      - name: APP_ENV
+        value: production
+      - name: APP_KEY
+        from:
+          env: RELATICLE_REVERB__APP_KEY
+      - name: APP_DEBUG
+        value: "false"
+      - name: APP_URL
+        value: https://app.example.com
+      - name: LOG_CHANNEL
+        value: stderr
+      - name: DB_CONNECTION
+        value: pgsql
+      - name: DB_HOST
+        value: relaticle-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_DATABASE
+        value: relaticle
+      - name: DB_USERNAME
+        value: relaticle
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: REDIS_HOST
+        value: relaticle-redis
+      - name: REDIS_PASSWORD
+        value: "null"
+      - name: REDIS_PORT
+        value: "6379"
+      - name: CACHE_STORE
+        value: redis
+      - name: BROADCAST_CONNECTION
+        value: reverb
+      - name: AUTORUN_ENABLED
+        value: "false"
+  relaticle-postgres:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: relaticle
+      - name: POSTGRES_USER
+        value: relaticle
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - relaticle-postgres:/var/lib/postgresql/data
+  relaticle-redis:
+    preset: database
+    image:
+      repository: relaticle-redis
+      tag: latest
+      build_config:
+        context: ./relaticle-redis
+        push: server
+    port: "6379"
+    volumes:
+      - relaticle-redis:/data

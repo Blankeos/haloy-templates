@@ -1,0 +1,19 @@
+name: nightingale
+server: localhost
+targets:
+  nightingale:
+    image:
+      repository: nightingale
+      tag: latest
+      build_config:
+        context: ./nightingale
+        push: server
+    port: "17000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: N9E_INITIAL_PASSWORD
+        from:
+          env: INITIAL_PASSWORD
+    volumes:
+      - nightingale-nightingale-data:/app/data

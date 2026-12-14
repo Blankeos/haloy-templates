@@ -1,0 +1,3 @@
+FROM busybox:1.37
+EXPOSE 8080
+CMD ["sh","-c","if [ ! -f /bean/main.beancount ]; then\n  printf '%s\\n' 'option \"title\" \"My Ledger\"' 'option \"operating_currency\" \"USD\"' '2024-01-01 open Assets:Cash USD' '2024-01-01 open Equity:Opening-Balances USD' '2024-01-01 open Expenses:Food USD' '2024-01-02 * \"Opening balance\"' '  Assets:Cash  1000.00 USD' '  Equity:Opening-Balances' '2024-01-03 * \"Groceries\"' '  Expenses:Food  25.50 USD' '  Assets:Cash' > /bean/main.beancount\nfi\n"]

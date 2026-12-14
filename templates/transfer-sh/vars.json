@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "AUTH_PASSWORD": "password:24"
+  },
+  "derived": {}
+}

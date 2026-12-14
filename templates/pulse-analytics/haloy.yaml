@@ -1,0 +1,124 @@
+name: pulse-analytics
+server: localhost
+targets:
+  pulse-analytics:
+    health_check_path: /health
+    image: ghcr.io/ciphera-net/pulse-ce:1.0.0
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUBLIC_URL
+        value: https://app.example.com
+      - name: SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: SETUP_CODE
+        from:
+          env: SETUP_CODE
+      - name: DATABASE_URL
+        from:
+          env: PULSE_ANALYTICS__DATABASE_URL
+      - name: REDIS_URL
+        from:
+          env: PULSE_ANALYTICS__REDIS_URL
+      - name: CLICKHOUSE_ADDR
+        value: pulse-analytics-clickhouse:9000
+      - name: CLICKHOUSE_USERNAME
+        value: pulse
+      - name: CLICKHOUSE_PASSWORD
+        from:
+          env: CLICKHOUSE_PASSWORD
+      - name: LIGHTHOUSE_RUNNER_URL
+        value: http://pulse-analytics-pulse-runner:8086
+      - name: LIGHTHOUSE_RUNNER_TOKEN
+        from:
+          env: LIGHTHOUSE_TOKEN
+      - name: PICTURE_RUNNER_URL
+        value: http://pulse-analytics-pulse-runner-picture:8086
+      - name: PICTURE_RUNNER_TOKEN
+        from:
+          env: PICTURE_TOKEN
+      - name: PULSE_TELEMETRY
+        value: on
+  pulse-analytics-postgres:
+    preset: database
+    image: postgres:16-alpine@sha256:a0aa83bb6b608d6d3471e79745b6be0fd25f09d1ae6a2ad87bb4b0074816ffbf
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: pulse
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: pulse
+    volumes:
+      - pulse-analytics-postgres-data:/var/lib/postgresql/data
+  pulse-analytics-clickhouse:
+    health_check_path: /ping
+    preset: service
+    image:
+      repository: pulse-analytics-clickhouse
+      tag: latest
+      build_config:
+        context: ./pulse-analytics-clickhouse
+        push: server
+    port: "8080"
+    env:
+      - name: CLICKHOUSE_USER
+        value: pulse
+      - name: CLICKHOUSE_PASSWORD
+        from:
+          env: CLICKHOUSE_PASSWORD
+    volumes:
+      - pulse-analytics-clickhouse-data:/var/lib/clickhouse
+  pulse-analytics-redis:
+    preset: database
+    image:
+      repository: pulse-analytics-redis
+      tag: latest
+      build_config:
+        context: ./pulse-analytics-redis
+        push: server
+    port: "6379"
+    env:
+      - name: VALKEY_PASSWORD
+        from:
+          env: VALKEY_PASSWORD
+  pulse-analytics-pulse-runner:
+    health_check_path: /healthz
+    preset: service
+    image:
+      repository: pulse-analytics-pulse-runner
+      tag: latest
+      build_config:
+        context: ./pulse-analytics-pulse-runner
+        push: server
+    port: "8080"
+    env:
+      - name: RUNNER_MODE
+        value: lighthouse
+      - name: LIGHTHOUSE_RUNNER_TOKEN
+        from:
+          env: LIGHTHOUSE_TOKEN
+      - name: RUNNER_EGRESS_PROXY
+        value: on
+  pulse-analytics-pulse-runner-picture:
+    health_check_path: /healthz
+    preset: service
+    image:
+      repository: pulse-analytics-pulse-runner-picture
+      tag: latest
+      build_config:
+        context: ./pulse-analytics-pulse-runner-picture
+        push: server
+    port: "8080"
+    env:
+      - name: RUNNER_MODE
+        value: picture
+      - name: PICTURE_RUNNER_TOKEN
+        from:
+          env: PICTURE_TOKEN
+      - name: RUNNER_EGRESS_PROXY
+        value: on

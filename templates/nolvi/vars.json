@@ -1,0 +1,15 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "hash:16",
+    "AUTH_SECRET": "hash:64",
+    "PORTAL_JWT_SECRET": "hash:64",
+    "PAYMENT_LINK_SECRET": "hash:64",
+    "WEBHOOK_ENCRYPTION_KEY": "hash:64",
+    "EINVOICE_KEY": "hash:64",
+    "SIGNING_PASSPHRASE": "hash:16"
+  },
+  "derived": {
+    "NOLVI_API__DATABASE_URL": "postgresql://nolvi:${POSTGRES_PASSWORD}@nolvi-postgres:5432/nolvi?schema=public",
+    "NOLVI_API__EINVOICE_CREDENTIALS_KEYS": "k1:${EINVOICE_KEY}"
+  }
+}

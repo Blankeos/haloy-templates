@@ -1,0 +1,63 @@
+name: castopod
+server: localhost
+targets:
+  castopod:
+    health_check_path: /health
+    image: castopod/castopod:1.15.7
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: MYSQL_DATABASE
+        value: castopod
+      - name: MYSQL_USER
+        value: castopod
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: CP_BASEURL
+        value: https://app.example.com
+      - name: CP_ANALYTICS_SALT
+        from:
+          env: ANALYTICS_SALT
+      - name: CP_CACHE_HANDLER
+        value: redis
+      - name: CP_REDIS_HOST
+        value: castopod-redis
+      - name: CP_REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+    volumes:
+      - castopod-castopod-media:/app/public/media
+  castopod-mariadb:
+    preset: database
+    image: mariadb:12.1
+    port: "3306"
+    env:
+      - name: MYSQL_ROOT_PASSWORD
+        from:
+          env: DB_ROOT_PASSWORD
+      - name: MYSQL_DATABASE
+        value: castopod
+      - name: MYSQL_USER
+        value: castopod
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - castopod-castopod-db:/var/lib/mysql
+  castopod-redis:
+    preset: database
+    image:
+      repository: castopod-redis
+      tag: latest
+      build_config:
+        context: ./castopod-redis
+        push: server
+    port: "6379"
+    env:
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+    volumes:
+      - castopod-castopod-cache:/data

@@ -1,0 +1,97 @@
+name: artex
+server: localhost
+targets:
+  artex:
+    image: ghcr.io/baarai/artex:0.7.1
+    port: "8787"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ARTEX_PG_HOST
+        value: artex-postgres
+      - name: ARTEX_PG_PORT
+        value: "5432"
+      - name: ARTEX_PG_USER
+        value: artex
+      - name: ARTEX_PG_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: ARTEX_PG_DBNAME
+        value: artex
+      - name: ARTEX_PG_SSLMODE
+        value: disable
+      - name: ARTEX_JWT_KEY_DIR
+        value: /app/keys
+      - name: ARTEX_SANDBOX
+        value: required
+      - name: ARTEX_RUNNER_URL
+        value: http://artex-runner:8789
+      - name: ARTEX_RUNNER_TOKEN
+        from:
+          env: RUNNER_TOKEN
+    volumes:
+      - artex-artex-data:/app/data
+      - artex-artex-keys:/app/keys
+  artex-runner:
+    health_check_path: /v1/health
+    preset: service
+    image:
+      repository: artex-runner
+      tag: latest
+      build_config:
+        context: ./artex-runner
+        push: server
+    port: "8080"
+    env:
+      - name: DOCKER_SOCK
+        value: /var/run/docker.sock
+      - name: ARTEX_RUNNER_TOKEN
+        from:
+          env: RUNNER_TOKEN
+      - name: ARTEX_WORKER_IMAGE
+        value: ghcr.io/baarai/artex-worker:0.7.1
+      - name: ARTEX_EGRESS_PROXY_IMAGE
+        value: ghcr.io/baarai/artex-egress-proxy:0.7.1
+      - name: ARTEX_WORKSPACE_ROOT
+        value: /app/data/tasks
+      - name: ARTEX_HOST_WORKSPACE_ROOT
+        value: ./data/tasks
+      - name: ARTEX_AUDIT_ROOT
+        value: /app/data/egress-audit
+      - name: ARTEX_HOST_AUDIT_ROOT
+        value: ./data/egress-audit
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - artex-artex-data:/app/data
+  artex-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: artex
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: artex
+    volumes:
+      - artex-pgdata:/var/lib/postgresql/data
+  artex-worker:
+    preset: service
+    image:
+      repository: artex-worker
+      tag: latest
+      build_config:
+        context: ./artex-worker
+        push: server
+    port: "8080"
+  artex-egress-proxy:
+    preset: service
+    image:
+      repository: artex-egress-proxy
+      tag: latest
+      build_config:
+        context: ./artex-egress-proxy
+        push: server
+    port: "8080"

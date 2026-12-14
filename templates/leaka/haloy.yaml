@@ -1,0 +1,134 @@
+name: leaka
+server: localhost
+targets:
+  leaka:
+    health_check_path: /gate-health
+    image:
+      repository: leaka
+      tag: latest
+      build_config:
+        context: ./leaka
+        push: server
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: LEAKA_PASSWORD
+        from:
+          env: LEAKA_PASSWORD
+  leaka-frontend:
+    health_check_path: /
+    preset: service
+    image:
+      repository: leaka-frontend
+      tag: latest
+      build_config:
+        context: ./leaka-frontend
+        push: server
+    port: "8080"
+  leaka-backend:
+    health_check_path: /docs
+    preset: service
+    image:
+      repository: leaka-backend
+      tag: latest
+      build_config:
+        context: ./leaka-backend
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        value: postgresql+psycopg2://postgres:postgres@leaka-postgres:5432/leaka
+      - name: REDIS_URL
+        value: redis://leaka-redis:6379/0
+      - name: REDIS_RESULT_BACKEND
+        value: redis://leaka-redis:6379/1
+      - name: SECRET_STORE_KEY
+        from:
+          env: LEAKA_BACKEND__SECRET_STORE_KEY
+      - name: LEAKA_REQUIRE_SECRET_KEY
+        value: "true"
+      - name: LEAKA_AUTH_MODE
+        value: local
+      - name: LEAKA_SSRF_ALLOW_HOSTS
+        value: leaka-demo-app
+      - name: LEAKA_DEMO_APP_URL
+        value: http://leaka-demo-app:8080
+      - name: LLM_PROVIDER
+        value: openai
+      - name: OLLAMA_BASE_URL
+        value: http://host.docker.internal:11434
+      - name: SCREENSHOT_DIR
+        value: /data/screenshots
+      - name: LEAKA_BIND_HOST
+        value: 127.0.0.1
+      - name: LEAKA_SEED_DEMO
+        value: "true"
+    volumes:
+      - leaka-screenshots:/data/screenshots
+  leaka-worker:
+    preset: service
+    image:
+      repository: leaka-worker
+      tag: latest
+      build_config:
+        context: ./leaka-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        value: postgresql+psycopg2://postgres:postgres@leaka-postgres:5432/leaka
+      - name: REDIS_URL
+        value: redis://leaka-redis:6379/0
+      - name: REDIS_RESULT_BACKEND
+        value: redis://leaka-redis:6379/1
+      - name: SECRET_STORE_KEY
+        from:
+          env: LEAKA_WORKER__SECRET_STORE_KEY
+      - name: LEAKA_REQUIRE_SECRET_KEY
+        value: "true"
+      - name: LEAKA_AUTH_MODE
+        value: local
+      - name: LEAKA_SSRF_ALLOW_HOSTS
+        value: leaka-demo-app
+      - name: LEAKA_DEMO_APP_URL
+        value: http://leaka-demo-app:8080
+      - name: LLM_PROVIDER
+        value: openai
+      - name: OLLAMA_BASE_URL
+        value: http://host.docker.internal:11434
+      - name: SCREENSHOT_DIR
+        value: /data/screenshots
+    volumes:
+      - leaka-screenshots:/data/screenshots
+  leaka-demo-app:
+    preset: service
+    image:
+      repository: leaka-demo-app
+      tag: latest
+      build_config:
+        context: ./leaka-demo-app
+        push: server
+    port: "8080"
+  leaka-postgres:
+    preset: database
+    image: pgvector/pgvector:pg16
+    port: "5432"
+    env:
+      - name: POSTGRES_PASSWORD
+        value: postgres
+      - name: POSTGRES_DB
+        value: leaka
+    volumes:
+      - leaka-postgres:/var/lib/postgresql/data
+  leaka-redis:
+    preset: database
+    image:
+      repository: leaka-redis
+      tag: latest
+      build_config:
+        context: ./leaka-redis
+        push: server
+    port: "6379"
+    volumes:
+      - leaka-redis:/data

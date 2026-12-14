@@ -1,0 +1,160 @@
+name: defectdojo
+server: localhost
+targets:
+  defectdojo-nginx:
+    image: defectdojo/defectdojo-nginx:3.6.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NGINX_METRICS_ENABLED
+        value: "false"
+      - name: DD_UWSGI_HOST
+        value: defectdojo-uwsgi
+      - name: DD_UWSGI_PORT
+        value: "3031"
+    volumes:
+      - defectdojo-defectdojo-media:/usr/share/nginx/html/media
+  defectdojo-uwsgi:
+    preset: service
+    image:
+      repository: defectdojo-uwsgi
+      tag: latest
+      build_config:
+        context: ./defectdojo-uwsgi
+        push: server
+    port: "8080"
+    env:
+      - name: DD_DATABASE_URL
+        from:
+          env: DEFECTDOJO_UWSGI__DD_DATABASE_URL
+      - name: DD_CELERY_BROKER_URL
+        value: redis://defectdojo-valkey:6379/0
+      - name: DD_CACHE_URL
+        value: redis://defectdojo-valkey:6379/1
+      - name: DD_SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: DD_CREDENTIAL_AES_256_KEY
+        from:
+          env: AES_KEY
+      - name: DD_DEBUG
+        value: "False"
+      - name: DD_ALLOWED_HOSTS
+        value: app.example.com
+      - name: DD_CSRF_TRUSTED_ORIGINS
+        value: https://app.example.com
+    volumes:
+      - defectdojo-defectdojo-media:/app/media
+  defectdojo-celerybeat:
+    preset: service
+    image:
+      repository: defectdojo-celerybeat
+      tag: latest
+      build_config:
+        context: ./defectdojo-celerybeat
+        push: server
+    port: "8080"
+    env:
+      - name: DD_DATABASE_URL
+        from:
+          env: DEFECTDOJO_CELERYBEAT__DD_DATABASE_URL
+      - name: DD_CELERY_BROKER_URL
+        value: redis://defectdojo-valkey:6379/0
+      - name: DD_CACHE_URL
+        value: redis://defectdojo-valkey:6379/1
+      - name: DD_SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: DD_CREDENTIAL_AES_256_KEY
+        from:
+          env: AES_KEY
+      - name: DD_CSRF_TRUSTED_ORIGINS
+        value: https://app.example.com
+  defectdojo-celeryworker:
+    preset: service
+    image:
+      repository: defectdojo-celeryworker
+      tag: latest
+      build_config:
+        context: ./defectdojo-celeryworker
+        push: server
+    port: "8080"
+    env:
+      - name: DD_DATABASE_URL
+        from:
+          env: DEFECTDOJO_CELERYWORKER__DD_DATABASE_URL
+      - name: DD_CELERY_BROKER_URL
+        value: redis://defectdojo-valkey:6379/0
+      - name: DD_CACHE_URL
+        value: redis://defectdojo-valkey:6379/1
+      - name: DD_SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: DD_CREDENTIAL_AES_256_KEY
+        from:
+          env: AES_KEY
+      - name: DD_CSRF_TRUSTED_ORIGINS
+        value: https://app.example.com
+    volumes:
+      - defectdojo-defectdojo-media:/app/media
+  defectdojo-initializer:
+    preset: service
+    image:
+      repository: defectdojo-initializer
+      tag: latest
+      build_config:
+        context: ./defectdojo-initializer
+        push: server
+    port: "8080"
+    env:
+      - name: DD_DATABASE_URL
+        from:
+          env: DEFECTDOJO_INITIALIZER__DD_DATABASE_URL
+      - name: DD_CELERY_BROKER_URL
+        value: redis://defectdojo-valkey:6379/0
+      - name: DD_CACHE_URL
+        value: redis://defectdojo-valkey:6379/1
+      - name: DD_SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: DD_CREDENTIAL_AES_256_KEY
+        from:
+          env: AES_KEY
+      - name: DD_ADMIN_USER
+        value: admin
+      - name: DD_ADMIN_MAIL
+        value: admin@defectdojo.local
+      - name: DD_ADMIN_FIRST_NAME
+        value: Admin
+      - name: DD_ADMIN_LAST_NAME
+        value: User
+      - name: DD_ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: DD_INITIALIZE
+        value: "true"
+      - name: DD_CSRF_TRUSTED_ORIGINS
+        value: https://app.example.com
+  defectdojo-postgres:
+    preset: database
+    image: postgres:18.6-alpine
+    port: "5432"
+    env:
+      - name: PGDATA
+        value: /var/lib/postgresql/data
+      - name: POSTGRES_DB
+        value: defectdojo
+      - name: POSTGRES_USER
+        value: defectdojo
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - defectdojo-defectdojo-postgres:/var/lib/postgresql
+  defectdojo-valkey:
+    preset: database
+    image: valkey/valkey:9.1.2-alpine
+    port: "6379"
+    volumes:
+      - defectdojo-defectdojo-redis:/data

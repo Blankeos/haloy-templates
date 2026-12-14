@@ -1,0 +1,16 @@
+name: maily
+server: localhost
+targets:
+  maily:
+    image: ghcr.io/stormsia/maily:0.9.1
+    port: "8477"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: MAILY_PORT
+        value: "8477"
+      - name: MAILY_API_KEY
+        from:
+          env: API_KEY
+    volumes:
+      - maily-maily-data:/data

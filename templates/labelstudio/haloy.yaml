@@ -1,0 +1,15 @@
+name: labelstudio
+server: localhost
+targets:
+  labelstudio:
+    image: heartexlabs/label-studio:1.23.2
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: LABEL_STUDIO_HOST
+        value: https://app.example.com
+      - name: CSRF_TRUSTED_ORIGINS
+        value: https://app.example.com
+    volumes:
+      - labelstudio-labelstudio-data:/label-studio/data

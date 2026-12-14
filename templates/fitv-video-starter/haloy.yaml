@@ -1,0 +1,15 @@
+name: fitv-video-starter
+server: localhost
+targets:
+  fitv-video-starter:
+    health_check_path: /health
+    image: fitv-video-starter-fitv-video-starter
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PORT
+        value: "3000"
+      - name: ACCESS_PASSWORD
+        from:
+          env: ACCESS_PASSWORD

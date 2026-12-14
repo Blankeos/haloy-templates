@@ -1,2 +1,2 @@
-FROM appwrite/appwrite:2.7.0
+FROM appwrite/appwrite:2.8.0
 ENTRYPOINT ["mqtt"]

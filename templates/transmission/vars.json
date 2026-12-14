@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "TRANSMISSION_PASSWORD": "password:16"
+  },
+  "derived": {}
+}

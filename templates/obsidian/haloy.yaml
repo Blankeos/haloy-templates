@@ -1,0 +1,22 @@
+name: obsidian
+server: localhost
+targets:
+  obsidian:
+    image: lscr.io/linuxserver/obsidian:1.15.1
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: Etc/UTC
+      - name: CUSTOM_USER
+        value: admin
+      - name: PASSWORD
+        from:
+          env: OBSIDIAN_PASSWORD
+    volumes:
+      - obsidian-obsidian-config:/config

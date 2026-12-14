@@ -1,0 +1,19 @@
+name: plex
+server: localhost
+targets:
+  plex:
+    image: plexinc/pms-docker:1.43.6.11212-fa660d0cd
+    port: "32400"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: Africa/Cairo
+      - name: PLEX_UID
+        value: "1000"
+      - name: PLEX_GID
+        value: "1000"
+    volumes:
+      - plex-config:/config
+      - plex-transcode:/transcode
+      - plex-data:/data

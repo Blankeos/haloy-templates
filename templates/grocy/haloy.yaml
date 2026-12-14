@@ -1,0 +1,17 @@
+name: grocy
+server: localhost
+targets:
+  grocy:
+    image: linuxserver/grocy:4.7.1
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: UTC
+    volumes:
+      - grocy-config:/config

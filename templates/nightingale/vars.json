@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "INITIAL_PASSWORD": "base64:24"
+  },
+  "derived": {}
+}

@@ -3,7 +3,7 @@ server: localhost
 targets:
   imgproxy:
     preset: service
-    image: darthsim/imgproxy:v3.30.1
+    image: darthsim/imgproxy:v3.31.4
     port: "8080"
     env:
       - name: IMGPROXY_KEY

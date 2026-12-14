@@ -1,0 +1,26 @@
+name: supertokens
+server: localhost
+targets:
+  supertokens:
+    image: registry.supertokens.io/supertokens/supertokens-postgresql:12.5.1
+    port: "3567"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: POSTGRESQL_CONNECTION_URI
+        from:
+          env: SUPERTOKENS__POSTGRESQL_CONNECTION_URI
+  supertokens-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: supertokens
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: supertokens
+    volumes:
+      - supertokens-pg-data:/var/lib/postgresql/data

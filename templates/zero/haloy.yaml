@@ -1,0 +1,42 @@
+name: zero
+server: localhost
+targets:
+  zero-cache:
+    image: rocicorp/zero:1.12.0
+    port: "4848"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ZERO_UPSTREAM_DB
+        from:
+          env: ZERO_CACHE__ZERO_UPSTREAM_DB
+      - name: ZERO_CVR_DB
+        from:
+          env: ZERO_CACHE__ZERO_CVR_DB
+      - name: ZERO_CHANGE_DB
+        from:
+          env: ZERO_CACHE__ZERO_CHANGE_DB
+      - name: ZERO_REPLICA_FILE
+        value: /data/replica.db
+      - name: ZERO_ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+    volumes:
+      - zero-zero-data:/data
+  zero-upstream-db:
+    preset: database
+    image:
+      repository: zero-upstream-db
+      tag: latest
+      build_config:
+        context: ./zero-upstream-db
+        push: server
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: zero
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - zero-zero-pgdata:/var/lib/postgresql/data

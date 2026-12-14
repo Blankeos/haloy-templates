@@ -1,0 +1,137 @@
+name: gami-fied
+server: localhost
+targets:
+  gami-fied-gami-postgres:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: gami
+      - name: POSTGRES_USER
+        value: gami
+      - name: POSTGRES_PASSWORD
+        from:
+          env: INLINE_PASSWORD_32
+    volumes:
+      - gami-fied-postgres-data:/var/lib/postgresql/data
+  gami-fied-gami-redis:
+    preset: database
+    image:
+      repository: gami-fied-gami-redis
+      tag: latest
+      build_config:
+        context: ./gami-fied-gami-redis
+        push: server
+    port: "6379"
+    env:
+      - name: REDIS_PASSWORD
+        from:
+          env: INLINE_PASSWORD_32
+    volumes:
+      - gami-fied-redis-data:/data
+  gami-fied-gami-migration:
+    preset: service
+    image:
+      repository: gami-fied-gami-migration
+      tag: latest
+      build_config:
+        context: ./gami-fied-gami-migration
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: GAMI_FIED_GAMI_MIGRATION__DATABASE_URL
+      - name: NODE_ENV
+        value: production
+  gami-fied-gami-api:
+    health_check_path: /ready
+    preset: service
+    image: ghcr.io/gami-fied/gami-api:${GAMI_VERSION:-1.3.2}
+    port: "3001"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: GAMI_FIED_GAMI_API__DATABASE_URL
+      - name: REDIS_HOST
+        value: gami-fied-gami-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REDIS_PASSWORD
+        from:
+          env: INLINE_PASSWORD_32
+      - name: NODE_ENV
+        value: production
+      - name: PORT
+        value: "3001"
+      - name: HOST
+        value: 0.0.0.0
+      - name: BETTER_AUTH_SECRET
+        from:
+          env: INLINE_BASE64_48
+      - name: BETTER_AUTH_URL
+        value: https://app.example.com
+      - name: NEXT_PUBLIC_APP_URL
+        value: https://app.example.com
+      - name: ENCRYPTION_MASTER_KEY
+        from:
+          env: INLINE_BASE64_48
+      - name: PLATFORM_BOOTSTRAP_SECRET
+        from:
+          env: INLINE_BASE64_48
+      - name: BACKUP_STORAGE_PATH
+        value: /app/storage/backups
+      - name: TRUST_PROXY
+        value: "true"
+    volumes:
+      - gami-fied-backups-data:/app/storage/backups
+  gami-fied-gami-worker:
+    preset: service
+    image:
+      repository: gami-fied-gami-worker
+      tag: latest
+      build_config:
+        context: ./gami-fied-gami-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: GAMI_FIED_GAMI_WORKER__DATABASE_URL
+      - name: REDIS_HOST
+        value: gami-fied-gami-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REDIS_PASSWORD
+        from:
+          env: INLINE_PASSWORD_32
+      - name: NODE_ENV
+        value: production
+      - name: BETTER_AUTH_SECRET
+        from:
+          env: INLINE_BASE64_48
+      - name: BETTER_AUTH_URL
+        value: https://app.example.com
+      - name: NEXT_PUBLIC_APP_URL
+        value: https://app.example.com
+      - name: ENCRYPTION_MASTER_KEY
+        from:
+          env: INLINE_BASE64_48
+      - name: TRUST_PROXY
+        value: "true"
+      - name: OUTBOX_POLL_INTERVAL_MS
+        value: "1000"
+  gami-fied-gami-dashboard:
+    health_check_path: /login
+    image: ghcr.io/gami-fied/gami-dashboard:${GAMI_VERSION:-1.3.2}
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PORT
+        value: "3000"
+      - name: API_URL
+        value: http://gami-fied-gami-api:3001
+      - name: NODE_ENV
+        value: production

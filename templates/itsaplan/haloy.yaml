@@ -161,7 +161,7 @@ targets:
           env: ENCRYPTION_KEY
   itsaplan-web:
     health_check_path: /login
-    image: ghcr.io/croffasia/itsaplan-web:1.9.0
+    image: ghcr.io/croffasia/itsaplan-web:${VERSION:-1.10.0}
     port: "3001"
     domains:
       - domain: app.example.com

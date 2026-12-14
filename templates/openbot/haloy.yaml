@@ -1,0 +1,13 @@
+name: openbot
+server: localhost
+targets:
+  openbot:
+    image: ghcr.io/nightly-labs/openbot:0.87.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: OPENBOT_SETUP_PAGE_PORT
+        value: "8080"
+    volumes:
+      - openbot-data:/data

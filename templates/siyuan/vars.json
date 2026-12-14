@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "ACCESS_AUTH_CODE": "password:32"
+  },
+  "derived": {}
+}

@@ -1,0 +1,13 @@
+name: organizr
+server: localhost
+targets:
+  organizr:
+    image: organizr/organizr:latest@sha256:52183b1eeb25632e68b677adafbcbaa5436d62cbbbe049edd4fcfa527baa0b1d
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: Etc/UTC
+    volumes:
+      - organizr-organizr-config:/config

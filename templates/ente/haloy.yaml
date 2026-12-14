@@ -1,0 +1,153 @@
+name: ente
+server: localhost
+targets:
+  ente-museum:
+    image:
+      repository: ente-museum
+      tag: latest
+      build_config:
+        context: ./ente-museum
+        push: server
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ENTE_HTTP_USE_TLS
+        value: "false"
+      - name: ENTE_DB_HOST
+        value: ente-postgres
+      - name: ENTE_DB_PORT
+        value: "5432"
+      - name: ENTE_DB_NAME
+        value: ente_db
+      - name: ENTE_DB_USER
+        value: ente
+      - name: ENTE_DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: ENTE_PHOTOS_ORIGIN
+        value: https://app.example.com
+      - name: ENTE_APPS_PUBLIC_ALBUMS
+        value: https://app.example.com
+      - name: ENTE_APPS_ACCOUNTS
+        value: https://app.example.com
+      - name: ENTE_APPS_CAST
+        value: https://app.example.com
+      - name: ENTE_S3_B2_EU_CEN_ENDPOINT
+        value: https://app.example.com
+      - name: ENTE_S3_B2_EU_CEN_REGION
+        value: us-east-1
+      - name: ENTE_S3_B2_EU_CEN_KEY
+        value: enteadmin
+      - name: ENTE_S3_B2_EU_CEN_SECRET
+        from:
+          env: MINIO_PASSWORD
+      - name: ENTE_S3_B2_EU_CEN_BUCKET
+        value: b2-eu-cen
+      - name: ENTE_S3_B2_EU_CEN_USE_PATH_STYLE_URLS
+        value: "true"
+      - name: ENTE_S3_B2_EU_CEN_ARE_LOCAL_BUCKETS
+        value: "true"
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_ENDPOINT
+        value: https://app.example.com
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_REGION
+        value: us-east-1
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_KEY
+        value: enteadmin
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_SECRET
+        from:
+          env: MINIO_PASSWORD
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_BUCKET
+        value: wasabi-eu-central-2-v3
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_USE_PATH_STYLE_URLS
+        value: "true"
+      - name: ENTE_S3_WASABI_EU_CENTRAL_2_V3_ARE_LOCAL_BUCKETS
+        value: "true"
+      - name: ENTE_S3_SCW_EU_FR_V3_ENDPOINT
+        value: https://app.example.com
+      - name: ENTE_S3_SCW_EU_FR_V3_REGION
+        value: us-east-1
+      - name: ENTE_S3_SCW_EU_FR_V3_KEY
+        value: enteadmin
+      - name: ENTE_S3_SCW_EU_FR_V3_SECRET
+        from:
+          env: MINIO_PASSWORD
+      - name: ENTE_S3_SCW_EU_FR_V3_BUCKET
+        value: scw-eu-fr-v3
+      - name: ENTE_S3_SCW_EU_FR_V3_USE_PATH_STYLE_URLS
+        value: "true"
+      - name: ENTE_S3_SCW_EU_FR_V3_ARE_LOCAL_BUCKETS
+        value: "true"
+    volumes:
+      - ente-museum-data:/data
+      - ente-museum-config:/config
+  ente:
+    image: ghcr.io/ente/web:b665538f70621797702313cabff0db989081eeab
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ENTE_API_ORIGIN
+        value: https://app.example.com
+      - name: ENTE_ALBUMS_ORIGIN
+        value: https://app.example.com
+  ente-albums:
+    image: ghcr.io/ente/web:b665538f70621797702313cabff0db989081eeab
+    port: "3002"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ENTE_API_ORIGIN
+        value: https://app.example.com
+      - name: ENTE_ALBUMS_ORIGIN
+        value: https://app.example.com
+      - name: ENTE_PHOTOS_ORIGIN
+        value: https://app.example.com
+  ente-postgres:
+    preset: database
+    image: postgres:15
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: ente
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: ente_db
+    volumes:
+      - ente-pg-data:/var/lib/postgresql/data
+  ente-s3:
+    health_check_path: /healthz
+    image:
+      repository: ente-s3
+      tag: latest
+      build_config:
+        context: ./ente-s3
+        push: server
+    port: "9000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: S3_SECRET
+        from:
+          env: MINIO_PASSWORD
+    volumes:
+      - ente-s3-data:/storage
+  ente-s3-init:
+    preset: service
+    image:
+      repository: ente-s3-init
+      tag: latest
+      build_config:
+        context: ./ente-s3-init
+        push: server
+    port: "8080"
+    env:
+      - name: AWS_ACCESS_KEY_ID
+        value: enteadmin
+      - name: AWS_SECRET_ACCESS_KEY
+        from:
+          env: MINIO_PASSWORD
+      - name: AWS_DEFAULT_REGION
+        value: us-east-1

@@ -1,0 +1,11 @@
+name: swagger-ui
+server: localhost
+targets:
+  swagger-ui:
+    image: swaggerapi/swagger-ui:v5.36.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SWAGGER_JSON_URL
+        value: https://petstore3.swagger.io/api/v3/openapi.json

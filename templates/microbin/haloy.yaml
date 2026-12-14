@@ -1,0 +1,17 @@
+name: microbin
+server: localhost
+targets:
+  microbin:
+    image: danielszabo99/microbin:2.1.4
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: MICROBIN_AUTH_USERNAME
+        value: admin
+      - name: MICROBIN_AUTH_PASSWORD
+        value: <redacted>      - MICROBIN_EDITABLE=true
+      - name: MICROBIN_TITLE
+        value: MicroBin
+    volumes:
+      - microbin-microbin-data:/app/microbin_data

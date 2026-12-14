@@ -1,0 +1,13 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "DB_ROOT_PASSWORD": "password:32",
+    "SESSION_SECRET": "hash:64",
+    "PROJECT_CREDENTIAL_KEY": "base64:32",
+    "BOT_CREDENTIAL_KEY": "base64:32"
+  },
+  "derived": {
+    "LOOPFORGE__AGENTFLOW_MYSQL_DSN": "loopforge:${DB_PASSWORD}@tcp(loopforge-mysql:3306)/loopforge",
+    "LOOPFORGE__AGENTFLOW_CREDENTIAL_KEYS": "k1:${BOT_CREDENTIAL_KEY}"
+  }
+}

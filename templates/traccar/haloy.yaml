@@ -1,0 +1,11 @@
+name: traccar
+server: localhost
+targets:
+  traccar:
+    image: traccar/traccar:6.17.0
+    port: "8082"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - traccar-data:/opt/traccar/data
+      - traccar-logs:/opt/traccar/logs

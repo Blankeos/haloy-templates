@@ -1,0 +1,54 @@
+name: nocobase
+server: localhost
+targets:
+  nocobase:
+    image: nocobase/nocobase:2.2.53
+    port: "13000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: APP_KEY
+        from:
+          env: APP_KEY
+      - name: APP_URL
+        value: https://app.example.com
+      - name: DB_DIALECT
+        value: postgres
+      - name: DB_HOST
+        value: nocobase-postgres
+      - name: DB_PORT
+        value: "5432"
+      - name: DB_DATABASE
+        value: nocobase
+      - name: DB_USER
+        value: nocobase
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: INIT_ROOT_EMAIL
+        value: admin@app.example.com
+      - name: INIT_ROOT_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: INIT_ROOT_USERNAME
+        value: admin
+      - name: INIT_ROOT_NICKNAME
+        value: Admin
+      - name: TZ
+        value: UTC
+    volumes:
+      - nocobase-app-storage:/app/nocobase/storage
+  nocobase-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: nocobase
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: nocobase
+    volumes:
+      - nocobase-pg-data:/var/lib/postgresql/data

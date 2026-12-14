@@ -1,0 +1,46 @@
+name: moodle
+server: localhost
+targets:
+  moodle:
+    image: erseco/alpine-moodle:5.3
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SITE_URL
+        value: https://app.example.com
+      - name: SSLPROXY
+        value: "true"
+      - name: DB_TYPE
+        value: pgsql
+      - name: DB_HOST
+        value: moodle-db
+      - name: DB_NAME
+        value: moodle
+      - name: DB_USER
+        value: moodle
+      - name: DB_PASS
+        from:
+          env: DB_PASSWORD
+      - name: MOODLE_USERNAME
+        value: admin
+      - name: MOODLE_PASSWORD
+        from:
+          env: MOODLE__MOODLE_PASSWORD
+    volumes:
+      - moodle-moodledata:/var/www/moodledata
+      - moodle-moodlehtml:/var/www/html
+  moodle-db:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: moodle
+      - name: POSTGRES_USER
+        value: moodle
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - moodle-pgdata:/var/lib/postgresql

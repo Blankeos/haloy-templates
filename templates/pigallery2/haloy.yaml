@@ -1,0 +1,16 @@
+name: pigallery2
+server: localhost
+targets:
+  pigallery2:
+    image: bpatrik/pigallery2:3.8.0
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+    volumes:
+      - pigallery2-pigallery2-config:/app/data/config
+      - pigallery2-pigallery2-db:/app/data/db
+      - pigallery2-pigallery2-images:/app/data/images:ro
+      - pigallery2-pigallery2-tmp:/app/data/tmp

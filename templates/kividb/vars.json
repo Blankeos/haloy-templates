@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "KIVIDB_PASSWORD": "password:32"
+  },
+  "derived": {}
+}

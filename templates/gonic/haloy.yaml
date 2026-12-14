@@ -1,0 +1,29 @@
+name: gonic
+server: localhost
+targets:
+  gonic-init:
+    preset: service
+    image:
+      repository: gonic-init
+      tag: latest
+      build_config:
+        context: ./gonic-init
+        push: server
+    port: "8080"
+    volumes:
+      - gonic-gonic-music:/music
+  gonic:
+    image: sentriz/gonic:v0.23.0
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: Africa/Cairo
+      - name: GONIC_SCAN_AT_START_ENABLED
+        value: "true"
+    volumes:
+      - gonic-gonic-data:/data
+      - gonic-gonic-music:/music
+      - gonic-gonic-playlists:/playlists
+      - gonic-gonic-cache:/cache

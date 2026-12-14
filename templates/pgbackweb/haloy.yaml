@@ -1,0 +1,31 @@
+name: pgbackweb
+server: localhost
+targets:
+  pgbackweb:
+    image: eduardolat/pgbackweb:0.5.2
+    port: "8085"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PBW_ENCRYPTION_KEY
+        from:
+          env: ENCRYPTION_KEY
+      - name: PBW_POSTGRES_CONN_STRING
+        from:
+          env: PGBACKWEB__PBW_POSTGRES_CONN_STRING
+    volumes:
+      - pgbackweb-backups:/backups
+  pgbackweb-postgres:
+    preset: database
+    image: postgres:18
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: postgres
+      - name: POSTGRES_DB
+        value: pgbackweb
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+    volumes:
+      - pgbackweb-pgdata:/var/lib/postgresql

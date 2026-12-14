@@ -1,0 +1,19 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "ELECTRIC_SECRET": "hash:48",
+    "BETTER_AUTH_SECRET": "base64:32",
+    "SECRETS_KEY": "base64:32",
+    "AGENT_API_TOKEN": "hash:48",
+    "LIVEKIT_API_SECRET": "hash:48",
+    "INLINE_HASH_12": "hash:12"
+  },
+  "derived": {
+    "LINEDESK_ELECTRIC__DATABASE_URL": "postgres://linedesk:${POSTGRES_PASSWORD}@linedesk-postgres:5432/linedesk?sslmode=disable",
+    "LINEDESK_API__DATABASE_URL": "postgres://linedesk:${POSTGRES_PASSWORD}@linedesk-postgres:5432/linedesk",
+    "LINEDESK_API__LIVEKIT_API_KEY": "API${INLINE_HASH_12}",
+    "LINEDESK_LIVEKIT__LIVEKIT_CONFIG": "port: 7880\nrtc:\n  tcp_port: 7881\n  udp_port: 7882\n  use_external_ip: true\nredis:\n  address: linedesk-redis:6379\nagents:\n  target_load: 1.01\nkeys:\n  API${INLINE_HASH_12}: ${LIVEKIT_API_SECRET}\n",
+    "LINEDESK_LIVEKIT_SIP__SIP_CONFIG_BODY": "api_key: API${INLINE_HASH_12}\napi_secret: ${LIVEKIT_API_SECRET}\nws_url: ws://localhost:7880\nredis:\n  address: linedesk-redis:6379\nsip_port: 5060\nrtp_port: 10000-10100\nuse_external_ip: true\n",
+    "LINEDESK_AGENT__LIVEKIT_API_KEY": "API${INLINE_HASH_12}"
+  }
+}

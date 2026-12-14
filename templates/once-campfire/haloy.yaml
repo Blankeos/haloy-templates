@@ -1,0 +1,18 @@
+name: once-campfire
+server: localhost
+targets:
+  once-campfire:
+    image: ghcr.io/basecamp/once-campfire:1.5.13
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: VAPID_SUBJECT
+        value: https://app.example.com
+      - name: SKIP_TELEMETRY
+        value: "true"
+    volumes:
+      - once-campfire-campfire:/rails/storage

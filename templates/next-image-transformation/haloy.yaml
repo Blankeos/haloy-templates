@@ -1,0 +1,31 @@
+name: next-image-transformation
+server: localhost
+targets:
+  next-image-transformation:
+    image: ghcr.io/coollabsio/next-image-transformation:0.0.3
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: ALLOWED_REMOTE_DOMAINS
+        value: "*"
+      - name: IMGPROXY_URL
+        value: http://next-image-transformation-imgproxy:8080
+  next-image-transformation-imgproxy:
+    preset: service
+    image:
+      repository: next-image-transformation-imgproxy
+      tag: latest
+      build_config:
+        context: ./next-image-transformation-imgproxy
+        push: server
+    port: "8080"
+    env:
+      - name: IMGPROXY_AUTO_WEBP
+        value: "true"
+      - name: IMGPROXY_JPEG_PROGRESSIVE
+        value: "true"
+      - name: IMGPROXY_USE_ETAG
+        value: "true"

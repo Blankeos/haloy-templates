@@ -1,0 +1,60 @@
+name: bookorbit
+server: localhost
+targets:
+  bookorbit-app:
+    image: ghcr.io/bookorbit/bookorbit:3.8.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: PORT
+        value: "3000"
+      - name: DATABASE_URL
+        from:
+          env: BOOKORBIT_APP__DATABASE_URL
+      - name: POSTGRES_HOST
+        value: bookorbit-postgres
+      - name: POSTGRES_PORT
+        value: "5432"
+      - name: POSTGRES_USER
+        value: bookorbit
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: bookorbit
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: SETUP_BOOTSTRAP_TOKEN
+        from:
+          env: SETUP_TOKEN
+      - name: APP_URL
+        value: https://app.example.com
+      - name: CLIENT_URL
+        value: https://app.example.com
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+    volumes:
+      - bookorbit-books:/books
+      - bookorbit-app-data:/data
+  bookorbit-postgres:
+    preset: database
+    image: pgvector/pgvector:pg18
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: bookorbit
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: bookorbit
+      - name: PGDATA
+        value: /var/lib/postgresql/data/pgdata
+    volumes:
+      - bookorbit-postgres-data:/var/lib/postgresql/data

@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32"
+  },
+  "derived": {
+    "HATCHET__DATABASE_URL": "postgresql://hatchet:${DB_PASSWORD}@hatchet-postgres:5432/hatchet"
+  }
+}

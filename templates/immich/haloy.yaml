@@ -2,7 +2,7 @@ name: immich
 server: localhost
 targets:
   immich-server:
-    image: ghcr.io/immich-app/immich-server:v3.0.2
+    image: ghcr.io/immich-app/immich-server:v3.4.2
     port: "2283"
     domains:
       - domain: app.example.com

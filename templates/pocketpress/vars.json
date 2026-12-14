@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "APP_SECRET": "hash:64",
+    "ENCRYPTION_KEY": "hash:64",
+    "SETUP_TOKEN": "hash:64"
+  },
+  "derived": {}
+}

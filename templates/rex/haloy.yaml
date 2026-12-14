@@ -1,0 +1,25 @@
+name: rex
+server: localhost
+targets:
+  rex:
+    preset: service
+    image:
+      repository: rex
+      tag: latest
+      build_config:
+        context: ./rex
+        push: server
+    port: "8080"
+    volumes:
+      - rex-rex-config:/config
+  rex-addons:
+    preset: service
+    image:
+      repository: rex-addons
+      tag: latest
+      build_config:
+        context: ./rex-addons
+        push: server
+    port: "8080"
+    volumes:
+      - rex-rex-addons-data:/data

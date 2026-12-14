@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32"
+  },
+  "derived": {
+    "ORDERRESTRO_BACKEND__DATABASE_URL": "postgresql://nodedr:${DB_PASSWORD}@orderrestro-db:5432/nodedr_restaurant"
+  }
+}

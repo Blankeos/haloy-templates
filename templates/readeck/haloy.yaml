@@ -1,0 +1,10 @@
+name: readeck
+server: localhost
+targets:
+  readeck:
+    image: codeberg.org/readeck/readeck:0.23.6
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - readeck-readeck-data:/readeck

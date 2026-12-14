@@ -1,0 +1,44 @@
+name: nakama
+server: localhost
+targets:
+  nakama:
+    image: ghcr.io/ahmadrosid/nakama:0.4.71
+    port: "4310"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NAKAMA_CONFIG_DIR
+        value: /nakama/data
+      - name: NAKAMA_BACKUP_DIR
+        value: /nakama/backups
+      - name: NAKAMA_UPDATER_DIR
+        value: /nakama/updates
+      - name: NAKAMA_SECRETS_KEY
+        from:
+          env: NAKAMA_SECRETS_KEY
+      - name: NAKAMA_WEB_PUBLIC_URL
+        value: https://app.example.com
+      - name: NAKAMA_TRUST_PROXY
+        value: "true"
+    volumes:
+      - nakama-nakama-data:/nakama/data
+      - nakama-nakama-backups:/nakama/backups
+      - nakama-nakama-updates:/nakama/updates
+  nakama-updater:
+    preset: service
+    image:
+      repository: nakama-updater
+      tag: latest
+      build_config:
+        context: ./nakama-updater
+        push: server
+    port: "8080"
+    env:
+      - name: DOCKER_HOST
+        value: unix:///var/run/docker.sock
+      - name: NAKAMA_IMAGE
+        value: ghcr.io/ahmadrosid/nakama:latest
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+      - nakama-:/compose
+      - nakama-nakama-updates:/updates

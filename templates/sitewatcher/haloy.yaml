@@ -1,0 +1,41 @@
+name: sitewatcher
+server: localhost
+targets:
+  sitewatcher-web:
+    health_check_path: /healthz
+    image:
+      repository: sitewatcher-web
+      tag: latest
+      build_config:
+        context: ./sitewatcher-web
+        push: server
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_PATH
+        value: /data/sitewatcher.db
+      - name: SITEWATCHER_WEB_BIND
+        value: 0.0.0.0
+      - name: SITEWATCHER_WEB_ALLOWED_HOSTS
+        value: 127.0.0.1,localhost,app.example.com
+      - name: SITEWATCHER_WEB_HTTPS
+        value: "1"
+      - name: SITEWATCHER_WEB_TRUST_PROXY
+        value: "1"
+    volumes:
+      - sitewatcher-sitewatcher-data:/data
+  sitewatcher-worker:
+    preset: service
+    image:
+      repository: sitewatcher-worker
+      tag: latest
+      build_config:
+        context: ./sitewatcher-worker
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_PATH
+        value: /data/sitewatcher.db
+    volumes:
+      - sitewatcher-sitewatcher-data:/data

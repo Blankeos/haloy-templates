@@ -1,0 +1,13 @@
+name: homer
+server: localhost
+targets:
+  homer:
+    image: b4bz/homer:v26.12.1
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: INIT_ASSETS
+        value: "1"
+    volumes:
+      - homer-homer-assets:/www/assets

@@ -1,0 +1,13 @@
+name: pingvin-share
+server: localhost
+targets:
+  pingvin-share:
+    image: stonith404/pingvin-share:v1.13.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: UTC
+    volumes:
+      - pingvin-share-data:/opt/app/data

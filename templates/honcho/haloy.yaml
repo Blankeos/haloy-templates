@@ -1,0 +1,69 @@
+name: honcho
+server: localhost
+targets:
+  honcho:
+    image:
+      repository: honcho
+      tag: latest
+      build_config:
+        context: ./honcho
+        push: server
+    port: "8000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DB_CONNECTION_URI
+        from:
+          env: HONCHO__DB_CONNECTION_URI
+      - name: CACHE_URL
+        value: redis://honcho-redis:6379/0?suppress=true
+      - name: CACHE_ENABLED
+        value: "true"
+      - name: AUTH_USE_AUTH
+        value: "false"
+    volumes:
+      - honcho-lancedb-data:/app/lancedb_data
+  honcho-deriver:
+    preset: service
+    image:
+      repository: honcho-deriver
+      tag: latest
+      build_config:
+        context: ./honcho-deriver
+        push: server
+    port: "8080"
+    env:
+      - name: DB_CONNECTION_URI
+        from:
+          env: HONCHO_DERIVER__DB_CONNECTION_URI
+      - name: CACHE_URL
+        value: redis://honcho-redis:6379/0?suppress=true
+      - name: CACHE_ENABLED
+        value: "true"
+      - name: AUTH_USE_AUTH
+        value: "false"
+    volumes:
+      - honcho-lancedb-data:/app/lancedb_data
+  honcho-database:
+    preset: database
+    image:
+      repository: honcho-database
+      tag: latest
+      build_config:
+        context: ./honcho-database
+        push: server
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: postgres
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - honcho-honcho-db:/var/lib/postgresql/data
+  honcho-redis:
+    preset: database
+    image: redis:7-alpine
+    port: "6379"
+    volumes:
+      - honcho-honcho-redis:/data

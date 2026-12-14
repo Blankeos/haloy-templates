@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "INGEST_SALT": "password:64"
+  },
+  "derived": {}
+}

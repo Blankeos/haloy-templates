@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "INLINE_PASSWORD_24": "password:24"
+  },
+  "derived": {
+    "MOODLE__MOODLE_PASSWORD": "Md1!${INLINE_PASSWORD_24}"
+  }
+}

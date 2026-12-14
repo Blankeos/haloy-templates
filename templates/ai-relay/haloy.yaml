@@ -1,0 +1,30 @@
+name: ai-relay
+server: localhost
+targets:
+  ai-relay:
+    health_check_path: /health?liveness=1
+    image: ghcr.io/moyufamily/ai-relay:3.3.2
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: PORT
+        value: "3000"
+      - name: HOSTNAME
+        value: 0.0.0.0
+      - name: RELAY_DATA_DIR
+        value: /app/data
+      - name: RELAY_API_KEY
+        from:
+          env: RELAY_API_KEY
+      - name: RELAY_ADMIN_KEY
+        from:
+          env: RELAY_ADMIN_KEY
+      - name: DEPLOY_URL
+        value: https://app.example.com
+      - name: ENABLE_SELF_HOSTED_CRON
+        value: "true"
+    volumes:
+      - ai-relay-ai-relay-data:/app/data

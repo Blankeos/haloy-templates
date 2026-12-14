@@ -1,0 +1,189 @@
+name: semantius
+server: localhost
+targets:
+  semantius-postgres:
+    preset: database
+    image: ghcr.io/semantius/postgres:${SEMANTIUS_DB_VERSION:-0.5.0-pg18}
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: postgres
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: semantius
+      - name: SEMANTIUS_AUTHENTICATOR_PASSWORD
+        from:
+          env: AUTHENTICATOR_PASSWORD
+      - name: NWIND
+        value: "TRUE"
+    volumes:
+      - semantius-pgdata:/var/lib/postgresql
+  semantius-pgbouncer:
+    preset: service
+    image:
+      repository: semantius-pgbouncer
+      tag: latest
+      build_config:
+        context: ./semantius-pgbouncer
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URLS
+        from:
+          env: SEMANTIUS_PGBOUNCER__DATABASE_URLS
+      - name: AUTH_TYPE
+        value: scram-sha-256
+      - name: POOL_MODE
+        value: transaction
+      - name: MAX_CLIENT_CONN
+        value: "200"
+      - name: DEFAULT_POOL_SIZE
+        value: "20"
+      - name: IGNORE_STARTUP_PARAMETERS
+        value: extra_float_digits,search_path
+  semantius-idp:
+    preset: service
+    image:
+      repository: semantius-idp
+      tag: latest
+      build_config:
+        context: ./semantius-idp
+        push: server
+    port: "8080"
+    env:
+      - name: IDP_CONFIG_DIR
+        value: /config
+      - name: IDP_SCHEMA_NAME
+        value: idp
+      - name: IDP_BASE_URL
+        value: https://app.example.com/idp/idp}
+      - name: IDP_JWT_AUDIENCE
+        value: semantius://api
+      - name: IDP_HEALTH_URL
+        value: http://127.0.0.1:3000/idp/readyz
+      - name: IDP_SECRET
+        from:
+          env: IDP_SECRET
+      - name: DATABASE_URL
+        from:
+          env: SEMANTIUS_IDP__DATABASE_URL
+      - name: DATABASE_URL_ADMIN
+        from:
+          env: SEMANTIUS_IDP__DATABASE_URL_ADMIN
+      - name: PUBLIC_WEB_ORIGIN
+        value: https://{host}}
+      - name: IDP_DYNAMIC_ISSUER
+        value: "true"
+  semantius-jwks-fetch:
+    preset: service
+    image:
+      repository: semantius-jwks-fetch
+      tag: latest
+      build_config:
+        context: ./semantius-jwks-fetch
+        push: server
+    port: "8080"
+    env:
+      - name: JWKS_URL
+        value: http://semantius-idp:3000/idp/.well-known/jwks.json
+      - name: VITE_OAUTH_CONFIG
+        value: http://localhost:${WEB_PORT:-3000/.well-known/openid-configuration}
+    volumes:
+      - semantius-jwks:/jwks
+  semantius-postgrest:
+    preset: service
+    image:
+      repository: semantius-postgrest
+      tag: latest
+      build_config:
+        context: ./semantius-postgrest
+        push: server
+    port: "8080"
+    env:
+      - name: PGRST_DB_URI
+        from:
+          env: SEMANTIUS_POSTGREST__PGRST_DB_URI
+      - name: PGRST_DB_SCHEMAS
+        value: public
+      - name: PGRST_DB_ANON_ROLE
+        value: anon
+      - name: PGRST_JWT_SECRET
+        value: "@/jwks/jwks.json"
+      - name: PGRST_JWT_ROLE_CLAIM_KEY
+        value: .role
+      - name: PGRST_OPENAPI_MODE
+        value: ignore-privileges
+      - name: PGRST_OPENAPI_SECURITY_ACTIVE
+        value: "true"
+      - name: PGRST_DB_CHANNEL_ENABLED
+        value: "true"
+      - name: PGRST_DB_CHANNEL
+        value: pgrst
+      - name: PGRST_DB_POOL_MAX_IDLETIME
+        value: "1800"
+      - name: PGRST_SERVER_PORT
+        value: "3000"
+      - name: PGRST_OPENAPI_SERVER_PROXY_URI
+        value: https://app.example.com/gateway/rest/gateway/rest}
+    volumes:
+      - semantius-jwks:/jwks:ro
+  semantius-scalar:
+    preset: service
+    image:
+      repository: semantius-scalar
+      tag: latest
+      build_config:
+        context: ./semantius-scalar
+        push: server
+    port: "8080"
+    env:
+      - name: API_REFERENCE_CONFIG
+        value: '{"sources":[{"url":"${DOCS_API_ROUTE:-/gateway/rest}/","title":"Semantius API"}]}'
+  semantius-nginx:
+    health_check_path: /
+    preset: service
+    image:
+      repository: semantius-nginx
+      tag: latest
+      build_config:
+        context: ./semantius-nginx
+        push: server
+    port: "8080"
+    env:
+      - name: VITE_API_BASE_URL
+        value: /rest
+      - name: VITE_OAUTH_CONFIG
+        value: /.well-known/openid-configuration
+      - name: VITE_OAUTH_CLIENT_ID
+        value: public-client
+      - name: VITE_OAUTH_AUDIENCE
+        value: ${IDP_JWT_AUDIENCE:-semantius://api}
+      - name: VITE_CONTROL_PLANE_URL
+        value: " "
+      - name: VITE_BACKEND_TYPE
+        value: self_hosted
+      - name: ENV_FILE
+        value: /dev/null
+  semantius:
+    image: caddy:2-alpine
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SITE_ADDRESS
+        value: :80
+      - name: TRUSTED_PROXIES
+        value: 172.16.0.0/12
+      - name: SEMANTIUS_IDP_TYPE
+        value: semantius
+      - name: CLI_OAUTH_CLIENT_ID
+        value: semantius-cli
+      - name: VITE_OAUTH_CONFIG
+        value: /.well-known/openid-configuration
+      - name: VITE_OAUTH_AUDIENCE
+        value: ${IDP_JWT_AUDIENCE:-semantius://api}
+    volumes:
+      - semantius-caddy-data:/data
+      - semantius-caddy-config:/config

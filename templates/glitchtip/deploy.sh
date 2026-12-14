@@ -7,5 +7,4 @@ set -a; [ -f .env ] && . ./.env; set +a
 haloy deploy -t glitchtip-postgres
 haloy deploy -t glitchtip-valkey
 haloy deploy -t glitchtip-web
-haloy deploy -t glitchtip-worker
 haloy deploy -t glitchtip-migrate

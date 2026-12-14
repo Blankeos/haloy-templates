@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "SIGN_IN_TOKEN": "password:32"
+  },
+  "derived": {}
+}

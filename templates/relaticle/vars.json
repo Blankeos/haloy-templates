@@ -1,0 +1,12 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "INLINE_BASE64_32": "base64:32"
+  },
+  "derived": {
+    "RELATICLE__APP_KEY": "base64:${INLINE_BASE64_32}",
+    "RELATICLE_HORIZON__APP_KEY": "base64:${INLINE_BASE64_32}",
+    "RELATICLE_SCHEDULER__APP_KEY": "base64:${INLINE_BASE64_32}",
+    "RELATICLE_REVERB__APP_KEY": "base64:${INLINE_BASE64_32}"
+  }
+}

@@ -1,0 +1,23 @@
+name: zurg
+server: localhost
+targets:
+  zurg:
+    image:
+      repository: zurg
+      tag: latest
+      build_config:
+        context: ./zurg
+        push: server
+    port: "9999"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ZURG_USERNAME
+        value: admin
+      - name: ZURG_PASSWORD
+        from:
+          env: PASSWORD
+      - name: LOG_LEVEL
+        value: INFO
+    volumes:
+      - zurg-zurg-config:/config

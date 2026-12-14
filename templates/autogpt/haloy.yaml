@@ -1,0 +1,17 @@
+name: autogpt
+server: localhost
+targets:
+  autogpt:
+    image: significantgravitas/autogpt:v0.12.2
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: AUTOGPT_PUBLIC_URL
+        value: https://app.example.com
+      - name: AUTH_SIGNUP_ALLOWLIST
+        value: admin@app.example.com
+      - name: AUTH_ALLOW_NEW_ACCOUNTS
+        value: "true"
+    volumes:
+      - autogpt-autogpt-data:/data

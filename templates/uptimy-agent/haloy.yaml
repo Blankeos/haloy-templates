@@ -1,0 +1,16 @@
+name: uptimy-agent
+server: localhost
+targets:
+  uptimy-agent:
+    image: ghcr.io/uptimy/agent:0.3.2
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ADMIN_USERNAME
+        value: admin
+      - name: ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+    volumes:
+      - uptimy-agent-uptimy-agent-data:/data

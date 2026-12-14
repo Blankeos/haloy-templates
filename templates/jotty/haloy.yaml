@@ -1,0 +1,28 @@
+name: jotty
+server: localhost
+targets:
+  jotty-init:
+    preset: service
+    image:
+      repository: jotty-init
+      tag: latest
+      build_config:
+        context: ./jotty-init
+        push: server
+    port: "8080"
+    volumes:
+      - jotty-jotty-data:/data
+      - jotty-jotty-config:/config
+      - jotty-jotty-cache:/cache
+  jotty:
+    image: ghcr.io/fccview/jotty:1.31.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+    volumes:
+      - jotty-jotty-data:/app/data
+      - jotty-jotty-config:/app/config
+      - jotty-jotty-cache:/app/.next/cache

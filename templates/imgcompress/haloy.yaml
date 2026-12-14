@@ -1,0 +1,11 @@
+name: imgcompress
+server: localhost
+targets:
+  imgcompress:
+    image: karimz1/imgcompress:1.0.0
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: MAX_UPLOAD_SIZE_MB
+        value: "1024"

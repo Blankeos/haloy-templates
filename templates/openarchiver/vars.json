@@ -1,0 +1,12 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "REDIS_PASSWORD": "password:32",
+    "MEILI_MASTER_KEY": "password:32",
+    "JWT_SECRET": "password:64",
+    "ENCRYPTION_KEY": "password:64"
+  },
+  "derived": {
+    "OPENARCHIVER_OPEN_ARCHIVER__DATABASE_URL": "postgres://admin:${DB_PASSWORD}@openarchiver-postgres:5432/open_archive"
+  }
+}

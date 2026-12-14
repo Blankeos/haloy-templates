@@ -1,0 +1,49 @@
+name: tududi
+server: localhost
+targets:
+  tududi-db:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: tududi
+      - name: POSTGRES_USER
+        value: tududi
+      - name: POSTGRES_PASSWORD
+        from:
+          env: INLINE_PASSWORD_16
+    volumes:
+      - tududi-tududi-postgres:/var/lib/postgresql/data
+  tududi:
+    image: chrisvel/tududi:2.1.7
+    port: "3002"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TUDUDI_USER_EMAIL
+        value: admin@example.com
+      - name: TUDUDI_USER_PASSWORD
+        from:
+          env: INLINE_PASSWORD_16
+      - name: TUDUDI_SESSION_SECRET
+        from:
+          env: INLINE_BASE64_64
+      - name: TUDUDI_ALLOWED_ORIGINS
+        value: https://app.example.com
+      - name: TUDUDI_TRUST_PROXY
+        value: "true"
+      - name: BASE_URL
+        value: https://app.example.com
+      - name: DB_HOST
+        value: tududi-db
+      - name: DB_NAME
+        value: tududi
+      - name: DB_USER
+        value: tududi
+      - name: DB_PASSWORD
+        from:
+          env: INLINE_PASSWORD_16
+    volumes:
+      - tududi-tududi-uploads:/app/uploads
+      - tududi-tududi-backups:/app/backups

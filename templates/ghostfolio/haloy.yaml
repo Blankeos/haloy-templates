@@ -1,0 +1,47 @@
+name: ghostfolio
+server: localhost
+targets:
+  ghostfolio:
+    image: ghostfolio/ghostfolio:3.100.0
+    port: "3333"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_URL
+        from:
+          env: GHOSTFOLIO__DATABASE_URL
+      - name: REDIS_HOST
+        value: ghostfolio-redis
+      - name: REDIS_PORT
+        value: "6379"
+      - name: ACCESS_TOKEN_SALT
+        from:
+          env: ACCESS_TOKEN_SALT
+      - name: JWT_SECRET_KEY
+        from:
+          env: JWT_SECRET_KEY
+  ghostfolio-db:
+    preset: database
+    image: postgres:15-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: ghostfolio
+      - name: POSTGRES_USER
+        value: ghostfolio
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - ghostfolio-db-data:/var/lib/postgresql/data
+  ghostfolio-redis:
+    preset: database
+    image:
+      repository: ghostfolio-redis
+      tag: latest
+      build_config:
+        context: ./ghostfolio-redis
+        push: server
+    port: "6379"
+    volumes:
+      - ghostfolio-redis-data:/data

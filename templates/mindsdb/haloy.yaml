@@ -1,0 +1,10 @@
+name: mindsdb
+server: localhost
+targets:
+  mindsdb:
+    image: mindsdb/mindsdb:v26.1.0
+    port: "47334"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - mindsdb-mindsdb-data:/root/mdb_storage

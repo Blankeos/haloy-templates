@@ -1,0 +1,69 @@
+name: silentsuite
+server: localhost
+targets:
+  silentsuite:
+    image: nginxinc/nginx-unprivileged:1.30.6-alpine@sha256:f5116ed4606f3eb015dd4a8e28cb9b351476dc0ad4bc6e9f93b19cec130cdf03
+    port: "8080"
+    domains:
+      - domain: app.example.com
+  silentsuite-web:
+    preset: service
+    image: ghcr.io/silent-suite/silentsuite-web-selfhost:v0.5.22-beta@sha256:0684fdde0c71e5b849c10f5f4992b307cabf19f311fa865d9cda5939e1bc4cb2
+    port: "3000"
+  silentsuite-init:
+    preset: service
+    image:
+      repository: silentsuite-init
+      tag: latest
+      build_config:
+        context: ./silentsuite-init
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - silentsuite-silentsuite-server-data:/data
+      - silentsuite-silentsuite-server-config:/config
+  silentsuite-server:
+    preset: service
+    image:
+      repository: silentsuite-server
+      tag: latest
+      build_config:
+        context: ./silentsuite-server
+        push: server
+    port: "3735"
+    env:
+      - name: ETEBASE_EASY_CONFIG_PATH
+        value: /etc/etebase-server/etebase-server.ini
+      - name: ETEBASE_OWNER_PASSWORD
+        from:
+          env: INSTALLATION_PASSWORD
+      - name: ETEBASE_REGISTRATION_TOKEN
+        from:
+          env: REGISTRATION_SIGNING
+      - name: ETEBASE_DISABLE_DJANGO_ADMIN
+        value: "true"
+      - name: ETEBASE_SECURE_SSL_REDIRECT
+        value: "false"
+    volumes:
+      - silentsuite-silentsuite-server-data:/data
+      - silentsuite-silentsuite-server-config:/etc/etebase-server:ro
+  silentsuite-postgres:
+    preset: database
+    image: postgres:16.16-alpine@sha256:81e77a4833487b8132fe4b00bedd39dc3f74b8641e387f19312a48f7de218c2e
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: silentsuite
+      - name: POSTGRES_USER
+        value: silentsuite
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: PGDATA
+        value: /var/lib/postgresql/data/pgdata
+    volumes:
+      - silentsuite-silentsuite-postgres-data:/var/lib/postgresql/data

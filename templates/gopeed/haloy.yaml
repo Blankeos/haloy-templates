@@ -1,0 +1,19 @@
+name: gopeed
+server: localhost
+targets:
+  gopeed:
+    image: liwei2633/gopeed:v2.0.0
+    port: "9999"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: GOPEED_USERNAME
+        value: admin
+      - name: GOPEED_PASSWORD
+        from:
+          env: GOPEED_PASSWORD
+      - name: GOPEED_WHITEDOWNLOADDIRS
+        value: /app/Downloads,/app/Downloads/*
+    volumes:
+      - gopeed-gopeed-downloads:/app/Downloads
+      - gopeed-gopeed-storage:/app/storage

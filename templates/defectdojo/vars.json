@@ -1,0 +1,14 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "SECRET_KEY": "password:50",
+    "AES_KEY": "password:32",
+    "ADMIN_PASSWORD": "password:16"
+  },
+  "derived": {
+    "DEFECTDOJO_UWSGI__DD_DATABASE_URL": "postgres://defectdojo:${DB_PASSWORD}@defectdojo-postgres:5432/defectdojo",
+    "DEFECTDOJO_CELERYBEAT__DD_DATABASE_URL": "postgres://defectdojo:${DB_PASSWORD}@defectdojo-postgres:5432/defectdojo",
+    "DEFECTDOJO_CELERYWORKER__DD_DATABASE_URL": "postgres://defectdojo:${DB_PASSWORD}@defectdojo-postgres:5432/defectdojo",
+    "DEFECTDOJO_INITIALIZER__DD_DATABASE_URL": "postgres://defectdojo:${DB_PASSWORD}@defectdojo-postgres:5432/defectdojo"
+  }
+}

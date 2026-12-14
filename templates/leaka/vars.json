@@ -1,0 +1,10 @@
+{
+  "secrets": {
+    "LEAKA_PASSWORD": "password:24",
+    "INLINE_PASSWORD_43": "password:43"
+  },
+  "derived": {
+    "LEAKA_BACKEND__SECRET_STORE_KEY": "${INLINE_PASSWORD_43}=",
+    "LEAKA_WORKER__SECRET_STORE_KEY": "${INLINE_PASSWORD_43}="
+  }
+}

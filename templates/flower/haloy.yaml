@@ -1,0 +1,28 @@
+name: flower
+server: localhost
+targets:
+  flower:
+    image:
+      repository: flower
+      tag: latest
+      build_config:
+        context: ./flower
+        push: server
+    port: "5555"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: INLINE_PASSWORD_16
+        from:
+          env: INLINE_PASSWORD_16
+  flower-redis:
+    preset: database
+    image:
+      repository: flower-redis
+      tag: latest
+      build_config:
+        context: ./flower-redis
+        push: server
+    port: "6379"
+    volumes:
+      - flower-flower-redis:/data

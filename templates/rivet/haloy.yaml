@@ -1,0 +1,17 @@
+name: rivet
+server: localhost
+targets:
+  rivet:
+    health_check_path: /health
+    image: rivetdev/engine:2.3.31
+    port: "6420"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: RIVET__FILE_SYSTEM__PATH
+        value: /data
+      - name: RIVET__AUTH__ADMIN_TOKEN
+        from:
+          env: ADMIN_TOKEN
+    volumes:
+      - rivet-rivet-data:/data

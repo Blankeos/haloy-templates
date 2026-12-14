@@ -1,0 +1,19 @@
+name: jupyter-notebook
+server: localhost
+targets:
+  jupyter-notebook:
+    image:
+      repository: jupyter-notebook
+      tag: latest
+      build_config:
+        context: ./jupyter-notebook
+        push: server
+    port: "8888"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: JUPYTER_TOKEN
+        from:
+          env: JUPYTER_TOKEN
+    volumes:
+      - jupyter-notebook-jupyter-work:/home/jovyan/work

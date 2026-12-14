@@ -1,0 +1,10 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "JWT_SECRET": "password:32",
+    "SETUP_TOKEN": "password:32"
+  },
+  "derived": {
+    "BOOKORBIT_APP__DATABASE_URL": "postgresql://bookorbit:${POSTGRES_PASSWORD}@bookorbit-postgres:5432/bookorbit"
+  }
+}

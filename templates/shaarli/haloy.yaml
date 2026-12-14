@@ -1,0 +1,11 @@
+name: shaarli
+server: localhost
+targets:
+  shaarli:
+    image: shaarli/shaarli:v0.16.11
+    port: "80"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - shaarli-shaarli-data:/var/www/shaarli/data
+      - shaarli-shaarli-cache:/var/www/shaarli/cache

@@ -1,0 +1,10 @@
+name: redis-insight
+server: localhost
+targets:
+  redis-insight:
+    image: redis/redisinsight:3.10.2
+    port: "5540"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - redis-insight-redisinsight-data:/data

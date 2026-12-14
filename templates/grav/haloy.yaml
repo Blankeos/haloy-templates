@@ -1,0 +1,10 @@
+name: grav
+server: localhost
+targets:
+  grav:
+    image: getgrav/grav:php8.4
+    port: "80"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - grav-grav-site:/var/www/html

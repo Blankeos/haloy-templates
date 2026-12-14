@@ -1,0 +1,8 @@
+name: kroki
+server: localhost
+targets:
+  kroki:
+    image: yuzutech/kroki:0.38.0
+    port: "8000"
+    domains:
+      - domain: app.example.com

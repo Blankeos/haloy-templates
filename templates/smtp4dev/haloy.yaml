@@ -1,0 +1,20 @@
+name: smtp4dev
+server: localhost
+targets:
+  smtp4dev:
+    image: rnwood/smtp4dev:v3.16
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ServerOptions__HostName
+        value: smtp4dev
+      - name: ServerOptions__WebAuthenticationRequired
+        value: "true"
+      - name: ServerOptions__Users__0__Username
+        value: admin
+      - name: ServerOptions__Users__0__Password
+        from:
+          env: WEB_PASSWORD
+    volumes:
+      - smtp4dev-smtp4dev-data:/smtp4dev

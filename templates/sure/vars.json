@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "SECRET_KEY_BASE": "hash:64",
+    "POSTGRES_PASSWORD": "hash:32"
+  },
+  "derived": {}
+}

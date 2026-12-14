@@ -1,0 +1,10 @@
+name: mikrodash
+server: localhost
+targets:
+  mikrodash:
+    image: ghcr.io/secops-7/mikrodash:0.9.4
+    port: "3081"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - mikrodash-mikrodash-data:/data

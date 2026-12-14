@@ -1,0 +1,101 @@
+name: nod
+server: localhost
+targets:
+  nod:
+    image: nod-server:local
+    port: "4310"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: NOD_ENVIRONMENT
+        value: production
+      - name: NOD_HOST
+        value: 0.0.0.0
+      - name: PORT
+        value: "4310"
+      - name: NOD_DATA_ROOT
+        value: /var/lib/nod
+      - name: NOD_PUBLIC_URL
+        value: https://app.example.com}
+      - name: NOD_AUTH_TOKEN
+        from:
+          env: AUTH_TOKEN
+      - name: NOD_VAULT_KEY
+        from:
+          env: VAULT_KEY
+      - name: DATABASE_URL
+        from:
+          env: NOD__DATABASE_URL
+      - name: DOCKER_HOST
+        value: tcp://nod-runtime:2375
+      - name: WORKSPACE_CONTAINER
+        value: nod-workspace-nod-server
+      - name: BROWSER_CONTAINER
+        value: nod-browser-nod-server
+    volumes:
+      - nod-server-data:/var/lib/nod
+      - nod-workspace-data:/var/lib/nod/workspaces
+  nod-postgres:
+    preset: database
+    image: postgres:17-alpine@sha256:eee6c6e1b0894fa4fe0075eb054af9fd1cf39a35321c2d4110626cfe506411fb
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: nod
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: nod
+    volumes:
+      - nod-postgres-data:/var/lib/postgresql/data
+  nod-runtime:
+    preset: service
+    image:
+      repository: nod-runtime
+      tag: latest
+      build_config:
+        context: ./nod-runtime
+        push: server
+    port: "8080"
+    env:
+      - name: WORKSPACE_CONTAINER
+        value: nod-workspace-nod-server
+      - name: BROWSER_CONTAINER
+        value: nod-browser-nod-server
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock
+  nod-browser:
+    preset: service
+    image:
+      repository: nod-browser
+      tag: latest
+      build_config:
+        context: ./nod-browser
+        push: server
+    port: "8080"
+    volumes:
+      - nod-browser-data:/data
+  nod-workspace:
+    preset: service
+    image:
+      repository: nod-workspace
+      tag: latest
+      build_config:
+        context: ./nod-workspace
+        push: server
+    port: "8080"
+    volumes:
+      - nod-workspace-data:/workspace
+      - nod-workspace-tools:/home/node
+  nod-workspace-network:
+    preset: service
+    image:
+      repository: nod-workspace-network
+      tag: latest
+      build_config:
+        context: ./nod-workspace-network
+        push: server
+    port: "8080"

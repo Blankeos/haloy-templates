@@ -1,0 +1,22 @@
+name: playmat
+server: localhost
+targets:
+  playmat:
+    image: ghcr.io/arcanite24/playmat:v0.4.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: XMAGE_MEMORY
+        value: 2g
+      - name: XMAGE_ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: XMAGE_SERVER_NAME
+        value: Playmat
+      - name: XMAGE_PUBLIC_URL
+        value: https://app.example.com
+      - name: XMAGE_ALLOWED_ORIGINS
+        value: https://app.example.com
+    volumes:
+      - playmat-playmat-data:/data

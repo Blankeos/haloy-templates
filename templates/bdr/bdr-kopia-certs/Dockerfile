@@ -1,0 +1,4 @@
+FROM alpine:3.20
+EXPOSE 8080
+ENTRYPOINT ["/bin/sh","-c"]
+CMD ["set -e\nmkdir -p /data\nif [ ! -s /data/krs.crt ] || [ ! -s /data/krs.key ]; then\n  apk add --no-cache openssl >/dev/null\n  openssl genrsa -out /data/krs.key 2048 >/dev/null 2>&1 || { echo \"kopia-certs: could not generate the key\" >&2; exit 1; }\n  openssl req -x509 -new -key /data/krs.key -out /data/krs.crt -days 3650 \\\n    -subj \"/CN=kopia\" -addext \"subjectAltName=DNS:kopia-server,DNS:localhost,IP:127.0.0.1\"\n  echo \"kopia-certs: repository server certificate generated\"\nfi\nfp=\"$(sed -n '/^-----BEGIN CERTIFICATE-----$/,/^-----END CERTIFICATE-----$/p' /data/krs.crt | sed '1d;$d' | base64 -d | sha256sum | cut -d' ' -f1)\"\nprintf 'BDR_KOPIA_SERVER_FP=sha256:%s\\n' \"$fp\" > /data/krs.env\nchown 10001:10001 /data /data/krs.crt /data/krs.key /data/krs.env\nchmod 600 /data/krs.key\n"]

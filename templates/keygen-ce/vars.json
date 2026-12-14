@@ -1,0 +1,17 @@
+{
+  "secrets": {
+    "INLINE_UUID": "uuid",
+    "INLINE_HASH_64": "hash:64",
+    "INLINE_HASH_128": "hash:128"
+  },
+  "derived": {
+    "KEYGEN_CE_SETUP__DATABASE_URL": "postgres://keygen:${INLINE_HASH_64}@keygen-ce-postgres:5432/keygen",
+    "KEYGEN_CE_SETUP__REDIS_URL": "redis://:${INLINE_HASH_64}@keygen-ce-redis:6379/0",
+    "KEYGEN_CE_MIGRATE__DATABASE_URL": "postgres://keygen:${INLINE_HASH_64}@keygen-ce-postgres:5432/keygen",
+    "KEYGEN_CE_MIGRATE__REDIS_URL": "redis://:${INLINE_HASH_64}@keygen-ce-redis:6379/0",
+    "KEYGEN_CE_WEB__DATABASE_URL": "postgres://keygen:${INLINE_HASH_64}@keygen-ce-postgres:5432/keygen",
+    "KEYGEN_CE_WEB__REDIS_URL": "redis://:${INLINE_HASH_64}@keygen-ce-redis:6379/0",
+    "KEYGEN_CE_WORKER__DATABASE_URL": "postgres://keygen:${INLINE_HASH_64}@keygen-ce-postgres:5432/keygen",
+    "KEYGEN_CE_WORKER__REDIS_URL": "redis://:${INLINE_HASH_64}@keygen-ce-redis:6379/0"
+  }
+}

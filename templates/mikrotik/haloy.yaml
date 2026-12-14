@@ -1,0 +1,16 @@
+name: mikrotik
+server: localhost
+targets:
+  mikrotik:
+    preset: service
+    image: ghcr.io/ramezhany/mikrotik-chr-containerized:7.20.4
+    port: "8291"
+    env:
+      - name: QEMU_RAM
+        value: "4096"
+      - name: QEMU_CPUS
+        value: "4"
+      - name: DISK_SIZE
+        value: 1G
+    volumes:
+      - mikrotik-mikrotik-data:/routeros/data

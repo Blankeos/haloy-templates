@@ -1,0 +1,19 @@
+name: tessera
+server: localhost
+targets:
+  tessera:
+    image: ghcr.io/limatura/tessera:1.0.1
+    port: "12923"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TESSERA_SERVER__HOST
+        value: 0.0.0.0
+      - name: TESSERA_SERVER__PORT
+        value: "12923"
+      - name: TESSERA_DATABASE__URL
+        value: sqlite:///data/tessera.db?mode=rwc
+      - name: TESSERA_SERVER__DATA_DIR
+        value: /data
+    volumes:
+      - tessera-tessera-data:/data

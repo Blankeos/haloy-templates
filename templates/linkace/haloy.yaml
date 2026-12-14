@@ -1,0 +1,49 @@
+name: linkace
+server: localhost
+targets:
+  linkace-db:
+    preset: database
+    image: mariadb:11.4
+    port: "3306"
+    env:
+      - name: MARIADB_DATABASE
+        value: linkace
+      - name: MARIADB_USER
+        value: linkace
+      - name: MARIADB_PASSWORD
+        from:
+          env: INLINE_PASSWORD_32
+      - name: MARIADB_RANDOM_ROOT_PASSWORD
+        value: yes
+    volumes:
+      - linkace-linkace-db:/var/lib/mysql
+  linkace:
+    image: linkace/linkace:v2.6.5
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: APP_URL
+        value: https://app.example.com
+      - name: TRUSTED_PROXIES
+        value: "*"
+      - name: TRUSTED_HOSTS
+        value: app.example.com
+      - name: APP_KEY
+        from:
+          env: LINKACE__APP_KEY
+      - name: DB_CONNECTION
+        value: mysql
+      - name: DB_HOST
+        value: linkace-db
+      - name: DB_PORT
+        value: "3306"
+      - name: DB_DATABASE
+        value: linkace
+      - name: DB_USERNAME
+        value: linkace
+      - name: DB_PASSWORD
+        from:
+          env: INLINE_PASSWORD_32
+    volumes:
+      - linkace-linkace-data:/app/storage

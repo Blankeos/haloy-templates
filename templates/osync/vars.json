@@ -1,0 +1,14 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "S3_SECRET_KEY": "password:32",
+    "MINIO_KMS_KEY": "base64:32",
+    "BETTER_AUTH_SECRET": "hash:64",
+    "SYNC_TOKEN_SECRET": "hash:64",
+    "ADMIN_PASSWORD": "password:24"
+  },
+  "derived": {
+    "OSYNC__DATABASE_URL": "postgresql://osync:${POSTGRES_PASSWORD}@osync-postgres:5432/osync",
+    "OSYNC_MINIO__MINIO_KMS_SECRET_KEY": "osync-key:${MINIO_KMS_KEY}"
+  }
+}

@@ -1,0 +1,19 @@
+name: firefox
+server: localhost
+targets:
+  firefox:
+    image: jlesage/firefox:v26.11.3
+    port: "5800"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: Africa/Cairo
+      - name: KEEP_APP_RUNNING
+        value: "1"
+      - name: DISPLAY_WIDTH
+        value: "1280"
+      - name: DISPLAY_HEIGHT
+        value: "768"
+    volumes:
+      - firefox-config:/config

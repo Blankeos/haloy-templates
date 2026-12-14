@@ -1,0 +1,10 @@
+name: flipt
+server: localhost
+targets:
+  flipt:
+    image: ghcr.io/flipt-io/flipt:v2.14.2
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - flipt-flipt-data:/var/opt/flipt

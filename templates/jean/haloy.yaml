@@ -1,0 +1,26 @@
+name: jean
+server: localhost
+targets:
+  jean:
+    image: ghcr.io/coollabsio/jean-server:v1.0.20
+    port: "3456"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: JEAN_TOKEN
+        from:
+          env: JEAN_TOKEN
+      - name: JEAN_HEADLESS
+        value: "1"
+      - name: JEAN_HOST
+        value: 0.0.0.0
+      - name: JEAN_PORT
+        value: "3456"
+      - name: JEAN_DATA_DIR
+        value: /home/jean/.local/share/com.jean.desktop
+      - name: JEAN_ALLOW_NATIVE_OPEN
+        value: "0"
+      - name: JEAN_ALLOWED_ORIGINS
+        value: https://app.example.com
+    volumes:
+      - jean-jean-data:/home/jean/.local/share/com.jean.desktop

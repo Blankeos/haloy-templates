@@ -1,0 +1,13 @@
+name: datasette
+server: localhost
+targets:
+  datasette:
+    image:
+      repository: datasette
+      tag: latest
+      build_config:
+        context: ./datasette
+        push: server
+    port: "8001"
+    domains:
+      - domain: app.example.com

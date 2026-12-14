@@ -1,0 +1,69 @@
+name: gramps-web
+server: localhost
+targets:
+  gramps-web:
+    image: ghcr.io/gramps-project/grampsweb:26.11.3
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: GRAMPSWEB_TREE
+        value: Gramps Web
+      - name: GRAMPSWEB_BASE_URL
+        value: https://app.example.com
+      - name: GRAMPSWEB_SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: GRAMPSWEB_CELERY_CONFIG__broker_url
+        value: redis://gramps-web-redis:6379/0
+      - name: GRAMPSWEB_CELERY_CONFIG__result_backend
+        value: redis://gramps-web-redis:6379/0
+      - name: GRAMPSWEB_RATELIMIT_STORAGE_URI
+        value: redis://gramps-web-redis:6379/1
+    volumes:
+      - gramps-web-gramps-users:/app/users
+      - gramps-web-gramps-index:/app/indexdir
+      - gramps-web-gramps-thumb-cache:/app/thumbnail_cache
+      - gramps-web-gramps-cache:/app/cache
+      - gramps-web-gramps-secret:/app/secret
+      - gramps-web-gramps-db:/root/.gramps/grampsdb
+      - gramps-web-gramps-media:/app/media
+      - gramps-web-gramps-tmp:/tmp
+  gramps-web-celery:
+    preset: service
+    image:
+      repository: gramps-web-celery
+      tag: latest
+      build_config:
+        context: ./gramps-web-celery
+        push: server
+    port: "8080"
+    env:
+      - name: GRAMPSWEB_TREE
+        value: Gramps Web
+      - name: GRAMPSWEB_BASE_URL
+        value: https://app.example.com
+      - name: GRAMPSWEB_SECRET_KEY
+        from:
+          env: SECRET_KEY
+      - name: GRAMPSWEB_CELERY_CONFIG__broker_url
+        value: redis://gramps-web-redis:6379/0
+      - name: GRAMPSWEB_CELERY_CONFIG__result_backend
+        value: redis://gramps-web-redis:6379/0
+      - name: GRAMPSWEB_RATELIMIT_STORAGE_URI
+        value: redis://gramps-web-redis:6379/1
+    volumes:
+      - gramps-web-gramps-users:/app/users
+      - gramps-web-gramps-index:/app/indexdir
+      - gramps-web-gramps-thumb-cache:/app/thumbnail_cache
+      - gramps-web-gramps-cache:/app/cache
+      - gramps-web-gramps-secret:/app/secret
+      - gramps-web-gramps-db:/root/.gramps/grampsdb
+      - gramps-web-gramps-media:/app/media
+      - gramps-web-gramps-tmp:/tmp
+  gramps-web-redis:
+    preset: database
+    image: redis:7-alpine
+    port: "6379"
+    volumes:
+      - gramps-web-gramps-redis:/data

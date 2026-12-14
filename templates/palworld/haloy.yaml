@@ -1,0 +1,43 @@
+name: palworld
+server: localhost
+targets:
+  palworld:
+    image: thijsvanloef/palworld-server-docker:v2.8.1-linux
+    port: "8212"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: PORT
+        value: "8211"
+      - name: PLAYERS
+        value: "16"
+      - name: SERVER_NAME
+        value: Palworld Dokploy
+      - name: SERVER_DESCRIPTION
+        value: Palworld Dokploy
+      - name: ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: SERVER_PASSWORD
+        from:
+          env: SERVER_PASSWORD
+      - name: REST_API_ENABLED
+        value: "true"
+      - name: REST_API_PORT
+        value: "8212"
+      - name: RCON_ENABLED
+        value: "true"
+      - name: RCON_PORT
+        value: "25575"
+      - name: COMMUNITY
+        value: "false"
+      - name: UPDATE_ON_BOOT
+        value: "true"
+      - name: TZ
+        value: Africa/Cairo
+    volumes:
+      - palworld-data:/palworld

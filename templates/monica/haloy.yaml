@@ -1,0 +1,39 @@
+name: monica
+server: localhost
+targets:
+  monica-app:
+    image: monica:4.1.2
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: APP_KEY
+        from:
+          env: APP_KEY
+      - name: APP_URL
+        value: https://app.example.com
+      - name: DB_HOST
+        value: monica-db
+      - name: DB_USERNAME
+        value: monica
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - monica-monica-data:/var/www/html/storage
+  monica-db:
+    preset: database
+    image: mariadb:11
+    port: "3306"
+    env:
+      - name: MYSQL_RANDOM_ROOT_PASSWORD
+        value: "true"
+      - name: MYSQL_DATABASE
+        value: monica
+      - name: MYSQL_USER
+        value: monica
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - monica-monica-mysql:/var/lib/mysql

@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "ENCRYPTION_KEY": "password:48"
+  },
+  "derived": {
+    "ERD_BUILDER_PRO__DATABASE_URL": "postgresql://postgres:${POSTGRES_PASSWORD}@erd-builder-pro-db:5432/erd_builder_pro"
+  }
+}

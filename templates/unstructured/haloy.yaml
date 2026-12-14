@@ -1,0 +1,8 @@
+name: unstructured
+server: localhost
+targets:
+  unstructured:
+    image: quay.io/unstructured-io/unstructured-api:0.1.16
+    port: "8000"
+    domains:
+      - domain: app.example.com

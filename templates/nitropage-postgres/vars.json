@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32"
+  },
+  "derived": {
+    "NITROPAGE_POSTGRES_NITROPAGE__DATABASE_URL": "postgresql://nitropage:${DB_PASSWORD}@nitropage-postgres-postgres:5432/nitropage"
+  }
+}

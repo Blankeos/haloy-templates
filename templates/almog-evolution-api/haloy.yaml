@@ -1,0 +1,130 @@
+name: almog-evolution-api
+server: localhost
+targets:
+  almog-evolution-api:
+    image: almog-evolution-api-almog-evolution-api
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SERVER_TYPE
+        value: http
+      - name: SERVER_PORT
+        value: "8080"
+      - name: SERVER_URL
+        value: https://app.example.com
+      - name: SERVER_DISABLE_DOCS
+        value: "false"
+      - name: SERVER_DISABLE_MANAGER
+        value: "false"
+      - name: CORS_ORIGIN
+        value: "*"
+      - name: CORS_METHODS
+        value: GET,POST,PUT,DELETE
+      - name: CORS_CREDENTIALS
+        value: "true"
+      - name: DATABASE_PROVIDER
+        value: postgresql
+      - name: DATABASE_CONNECTION_URI
+        from:
+          env: ALMOG_EVOLUTION_API__DATABASE_CONNECTION_URI
+      - name: DATABASE_CONNECTION_CLIENT_NAME
+        value: almog-evolution-api
+      - name: DATABASE_SAVE_DATA_INSTANCE
+        value: "true"
+      - name: DATABASE_SAVE_DATA_NEW_MESSAGE
+        value: "true"
+      - name: DATABASE_SAVE_MESSAGE_UPDATE
+        value: "true"
+      - name: DATABASE_SAVE_DATA_CONTACTS
+        value: "true"
+      - name: DATABASE_SAVE_DATA_CHATS
+        value: "true"
+      - name: DATABASE_SAVE_DATA_HISTORIC
+        value: "true"
+      - name: DATABASE_SAVE_DATA_LABELS
+        value: "true"
+      - name: DATABASE_SAVE_IS_ON_WHATSAPP
+        value: "true"
+      - name: DATABASE_SAVE_IS_ON_WHATSAPP_DAYS
+        value: "7"
+      - name: DATABASE_DELETE_MESSAGE
+        value: "false"
+      - name: CACHE_REDIS_ENABLED
+        value: "true"
+      - name: CACHE_REDIS_URI
+        value: redis://almog-evolution-api-redis:6379/6
+      - name: CACHE_REDIS_PREFIX_KEY
+        value: almog-evolution
+      - name: CACHE_REDIS_TTL
+        value: "604800"
+      - name: CACHE_REDIS_SAVE_INSTANCES
+        value: "true"
+      - name: CACHE_LOCAL_ENABLED
+        value: "true"
+      - name: CACHE_LOCAL_TTL
+        value: "86400"
+      - name: AUTHENTICATION_API_KEY
+        from:
+          env: API_KEY
+      - name: AUTHENTICATION_EXPOSE_IN_FETCH_INSTANCES
+        value: "false"
+      - name: LANGUAGE
+        value: en
+      - name: CONFIG_SESSION_PHONE_CLIENT
+        value: Evolution API
+      - name: CONFIG_SESSION_PHONE_NAME
+        value: Chrome
+      - name: TELEMETRY_ENABLED
+        value: "false"
+      - name: LOG_LEVEL
+        value: ERROR,WARN,INFO,LOG
+      - name: LOG_BAILEYS
+        value: error
+      - name: DEL_INSTANCE
+        value: "false"
+      - name: WEBSOCKET_ENABLED
+        value: "true"
+      - name: WEBSOCKET_GLOBAL_EVENTS
+        value: "true"
+      - name: TYPEBOT_ENABLED
+        value: "false"
+      - name: CHATWOOT_ENABLED
+        value: "false"
+      - name: OPENAI_ENABLED
+        value: "false"
+      - name: DIFY_ENABLED
+        value: "false"
+      - name: N8N_ENABLED
+        value: "false"
+      - name: EVOAI_ENABLED
+        value: "false"
+      - name: FLOWISE_ENABLED
+        value: "false"
+    volumes:
+      - almog-evolution-api-instances:/evolution/instances
+  almog-evolution-api-postgres:
+    preset: database
+    image: postgres:15-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: evolution_api
+      - name: POSTGRES_USER
+        value: evolution
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+    volumes:
+      - almog-evolution-api-postgres-data:/var/lib/postgresql/data
+  almog-evolution-api-redis:
+    preset: database
+    image:
+      repository: almog-evolution-api-redis
+      tag: latest
+      build_config:
+        context: ./almog-evolution-api-redis
+        push: server
+    port: "6379"
+    volumes:
+      - almog-evolution-api-redis-data:/data

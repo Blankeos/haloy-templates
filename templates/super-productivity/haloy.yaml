@@ -1,0 +1,8 @@
+name: super-productivity
+server: localhost
+targets:
+  super-productivity:
+    image: johannesjo/super-productivity:v20.3.2
+    port: "80"
+    domains:
+      - domain: app.example.com

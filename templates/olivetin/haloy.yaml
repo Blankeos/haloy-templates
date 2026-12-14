@@ -1,0 +1,10 @@
+name: olivetin
+server: localhost
+targets:
+  olivetin:
+    image: jamesread/olivetin:3000.24.0
+    port: "1337"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - olivetin-olivetin-config:/config

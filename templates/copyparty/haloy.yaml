@@ -1,0 +1,10 @@
+name: copyparty
+server: localhost
+targets:
+  copyparty:
+    image: copyparty/ac:1.20.29
+    port: "3923"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - copyparty-copyparty-data:/w

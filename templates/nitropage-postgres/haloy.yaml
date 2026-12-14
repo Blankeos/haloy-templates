@@ -1,0 +1,26 @@
+name: nitropage-postgres
+server: localhost
+targets:
+  nitropage-postgres-nitropage:
+    image: codeberg.org/nitropage/nitropage:0.70.3
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_URL
+        from:
+          env: NITROPAGE_POSTGRES_NITROPAGE__DATABASE_URL
+  nitropage-postgres-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: nitropage
+      - name: POSTGRES_USER
+        value: nitropage
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - nitropage-postgres-nitropage-pgdata:/var/lib/postgresql/data

@@ -1,0 +1,19 @@
+name: dufs
+server: localhost
+targets:
+  dufs:
+    image:
+      repository: dufs
+      tag: latest
+      build_config:
+        context: ./dufs
+        push: server
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+    volumes:
+      - dufs-dufs-data:/data

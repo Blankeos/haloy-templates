@@ -1,0 +1,23 @@
+name: donetick
+server: localhost
+targets:
+  donetick:
+    image: donetick/donetick:v0.1.79
+    port: "2021"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DT_ENV
+        value: selfhosted
+      - name: DT_SQLITE_PATH
+        value: /donetick-data/donetick.db
+      - name: DT_JWT_SECRET
+        from:
+          env: INLINE_BASE64_64
+      - name: DT_SERVER_PUBLIC_HOST
+        value: https://app.example.com
+      - name: TZ
+        value: Africa/Cairo
+    volumes:
+      - donetick-donetick-data:/donetick-data
+      - donetick-donetick-config:/config

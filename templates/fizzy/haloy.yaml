@@ -1,0 +1,16 @@
+name: fizzy
+server: localhost
+targets:
+  fizzy:
+    image: ghcr.io/basecamp/fizzy:sha-071062c
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: BASE_URL
+        value: https://app.example.com
+    volumes:
+      - fizzy-fizzy-storage:/rails/storage

@@ -1,0 +1,10 @@
+{
+  "secrets": {
+    "ADMIN_PASSWORD": "password:24",
+    "JWT_SECRET": "password:32",
+    "KEY_SEED": "password:32"
+  },
+  "derived": {
+    "LLDAP__LLDAP_JWT_SECRET": "<redacted>      - LLDAP_KEY_SEED=${KEY_SEED}"
+  }
+}

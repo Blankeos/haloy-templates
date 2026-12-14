@@ -1,0 +1,6 @@
+{
+  "secrets": {
+    "APP_KEY": "password:32"
+  },
+  "derived": {}
+}

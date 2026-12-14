@@ -1,0 +1,9 @@
+name: nyxiontech-pdf-tools
+server: localhost
+targets:
+  nyxiontech-pdf-tools:
+    health_check_path: /health
+    image: ghcr.io/jurecki007/nyxiontech-tools:1.2.0
+    port: "80"
+    domains:
+      - domain: app.example.com

@@ -1,0 +1,26 @@
+name: nodebb
+server: localhost
+targets:
+  nodebb:
+    image: ghcr.io/nodebb/nodebb:4.16.9
+    port: "4567"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - nodebb-config:/opt/config
+      - nodebb-build:/usr/src/app/build
+      - nodebb-uploads:/usr/src/app/public/uploads
+  nodebb-mongo:
+    preset: database
+    image: mongo:7-jammy
+    port: "27017"
+    env:
+      - name: MONGO_INITDB_ROOT_USERNAME
+        value: nodebb
+      - name: MONGO_INITDB_ROOT_PASSWORD
+        from:
+          env: MONGO_PASSWORD
+      - name: MONGO_INITDB_DATABASE
+        value: nodebb
+    volumes:
+      - nodebb-mongo-data:/data/db

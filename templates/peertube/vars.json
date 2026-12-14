@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:32",
+    "PEERTUBE_SECRET": "hash:64"
+  },
+  "derived": {}
+}

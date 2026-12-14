@@ -1,0 +1,63 @@
+name: frameleaf
+server: localhost
+targets:
+  frameleaf:
+    image: ghcr.io/frameleaf/frameleaf-server:frameleaf-v1.2.3
+    port: "2283"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DB_HOSTNAME
+        value: frameleaf-database
+      - name: DB_USERNAME
+        value: frameleaf
+      - name: DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: DB_DATABASE_NAME
+        value: frameleaf
+      - name: FRAMELEAF_MACHINE_LEARNING_URL
+        value: http://frameleaf-machine-learning:3003
+      - name: TZ
+        value: Etc/UTC
+    volumes:
+      - frameleaf-frameleaf-library:/data
+      - frameleaf-frameleaf-studio-worker:/run/frameleaf/studio-worker
+  frameleaf-machine-learning:
+    preset: service
+    image:
+      repository: frameleaf-machine-learning
+      tag: latest
+      build_config:
+        context: ./frameleaf-machine-learning
+        push: server
+    port: "8080"
+    env:
+      - name: FRAMELEAF_STUDIO_WORKER_SERVER_URL
+        value: http://frameleaf:2283
+      - name: TZ
+        value: Etc/UTC
+    volumes:
+      - frameleaf-frameleaf-model-cache:/cache
+      - frameleaf-frameleaf-studio-worker:/run/frameleaf/studio-worker:ro
+  frameleaf-database:
+    preset: service
+    image:
+      repository: frameleaf-database
+      tag: latest
+      build_config:
+        context: ./frameleaf-database
+        push: server
+    port: "8080"
+    env:
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_USER
+        value: frameleaf
+      - name: POSTGRES_DB
+        value: frameleaf
+      - name: POSTGRES_INITDB_ARGS
+        value: --data-checksums
+    volumes:
+      - frameleaf-frameleaf-postgres:/var/lib/postgresql

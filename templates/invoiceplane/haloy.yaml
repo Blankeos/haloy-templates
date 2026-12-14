@@ -1,0 +1,38 @@
+name: invoiceplane
+server: localhost
+targets:
+  invoiceplane-db:
+    preset: database
+    image: mariadb:11.4
+    port: "3306"
+    env:
+      - name: MARIADB_DATABASE
+        value: invoiceplane
+      - name: MARIADB_USER
+        value: invoiceplane
+      - name: MARIADB_PASSWORD
+        from:
+          env: INLINE_PASSWORD_16
+      - name: MARIADB_RANDOM_ROOT_PASSWORD
+        value: yes
+    volumes:
+      - invoiceplane-invoiceplane-db:/var/lib/mysql
+  invoiceplane:
+    image: mhzawadi/invoiceplane:1.7.2.6
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: IP_URL
+        value: https://app.example.com
+      - name: MYSQL_HOST
+        value: invoiceplane-db
+      - name: MYSQL_USER
+        value: invoiceplane
+      - name: MYSQL_PASSWORD
+        from:
+          env: INLINE_PASSWORD_16
+      - name: MYSQL_DB
+        value: invoiceplane
+    volumes:
+      - invoiceplane-invoiceplane-uploads:/var/www/html/uploads

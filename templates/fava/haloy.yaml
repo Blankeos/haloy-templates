@@ -1,0 +1,24 @@
+name: fava
+server: localhost
+targets:
+  fava-init:
+    preset: service
+    image:
+      repository: fava-init
+      tag: latest
+      build_config:
+        context: ./fava-init
+        push: server
+    port: "8080"
+    volumes:
+      - fava-fava-data:/bean
+  fava:
+    image: yegle/fava:v1.30
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: BEANCOUNT_FILE
+        value: /bean/main.beancount
+    volumes:
+      - fava-fava-data:/bean

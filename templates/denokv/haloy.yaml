@@ -1,0 +1,19 @@
+name: denokv
+server: localhost
+targets:
+  denokv:
+    image:
+      repository: denokv
+      tag: latest
+      build_config:
+        context: ./denokv
+        push: server
+    port: "4512"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ACCESS_TOKEN
+        from:
+          env: ACCESS_TOKEN
+    volumes:
+      - denokv-denokv-data:/data

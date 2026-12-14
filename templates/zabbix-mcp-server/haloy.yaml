@@ -1,0 +1,22 @@
+name: zabbix-mcp-server
+server: localhost
+targets:
+  zabbix-mcp-server:
+    image: ghcr.io/initmax/zabbix-mcp-server:1.48
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ZABBIX_URL
+        value: https://zabbix.example.com
+      - name: ZABBIX_API_TOKEN
+        value: change-me
+      - name: ZABBIX_READ_ONLY
+        value: "true"
+      - name: MCP_AUTH_TOKEN
+        from:
+          env: INLINE_PASSWORD_48
+      - name: MCP_PUBLIC_URL
+        value: https://app.example.com
+    volumes:
+      - zabbix-mcp-server-zabbix-mcp-config:/etc/zabbix-mcp

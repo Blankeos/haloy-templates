@@ -1,0 +1,8 @@
+{
+  "secrets": {
+    "PG_PASSWORD": "password:32"
+  },
+  "derived": {
+    "MARTIN__DATABASE_URL": "postgres://martin:${PG_PASSWORD}@martin-postgis:5432/martin"
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "hash:24",
+    "FOLIO_SECRET": "hash:32"
+  },
+  "derived": {
+    "FOLIOWIKI__DATABASE_URL": "postgresql://folio:${POSTGRES_PASSWORD}@foliowiki-postgres:5432/folio"
+  }
+}

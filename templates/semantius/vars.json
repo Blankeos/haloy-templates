@@ -1,0 +1,13 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "AUTHENTICATOR_PASSWORD": "password:32",
+    "IDP_SECRET": "password:64"
+  },
+  "derived": {
+    "SEMANTIUS_PGBOUNCER__DATABASE_URLS": "postgres://semantius_authenticator:${AUTHENTICATOR_PASSWORD}@semantius-postgres:5432/semantius,postgres://postgres:${POSTGRES_PASSWORD}@semantius-postgres:5432/semantius",
+    "SEMANTIUS_IDP__DATABASE_URL": "postgres://postgres:${POSTGRES_PASSWORD}@semantius-pgbouncer:5432/semantius",
+    "SEMANTIUS_IDP__DATABASE_URL_ADMIN": "postgres://postgres:${POSTGRES_PASSWORD}@semantius-postgres:5432/semantius",
+    "SEMANTIUS_POSTGREST__PGRST_DB_URI": "postgres://semantius_authenticator:${AUTHENTICATOR_PASSWORD}@semantius-postgres:5432/semantius"
+  }
+}

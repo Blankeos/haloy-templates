@@ -1,0 +1,16 @@
+name: esphome
+server: localhost
+targets:
+  esphome:
+    image: ghcr.io/esphome/esphome:2026.11.1
+    port: "6052"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ESPHOME_USERNAME
+        value: admin
+      - name: ESPHOME_PASSWORD
+        from:
+          env: ESPHOME_PASSWORD
+    volumes:
+      - esphome-esphome-config:/config

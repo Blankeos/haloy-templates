@@ -1,0 +1,21 @@
+name: transfer-sh
+server: localhost
+targets:
+  transfer-sh:
+    image:
+      repository: transfer-sh
+      tag: latest
+      build_config:
+        context: ./transfer-sh
+        push: server
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: HTTP_AUTH_USER
+        value: admin
+      - name: HTTP_AUTH_PASS
+        from:
+          env: AUTH_PASSWORD
+    volumes:
+      - transfer-sh-transfer-data:/data

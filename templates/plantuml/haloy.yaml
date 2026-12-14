@@ -1,0 +1,11 @@
+name: plantuml
+server: localhost
+targets:
+  plantuml:
+    image: plantuml/plantuml-server:jetty-v1.2026.10
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PLANTUML_LIMIT_SIZE
+        value: "8192"

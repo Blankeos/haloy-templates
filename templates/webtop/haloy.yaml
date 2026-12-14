@@ -1,0 +1,17 @@
+name: webtop
+server: localhost
+targets:
+  webtop:
+    image: lscr.io/linuxserver/webtop:ubuntu-xfce
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: Africa/Cairo
+    volumes:
+      - webtop-webtop-config:/config

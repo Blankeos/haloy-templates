@@ -1,0 +1,24 @@
+name: supertokens-mysql
+server: localhost
+targets:
+  supertokens-mysql:
+    image: supertokens/supertokens-mysql:10.1.4
+    port: "3567"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: MYSQL_CONNECTION_URI
+        from:
+          env: SUPERTOKENS_MYSQL__MYSQL_CONNECTION_URI
+  supertokens-mysql-mysql:
+    preset: database
+    image: mysql:8.4
+    port: "3306"
+    env:
+      - name: MYSQL_ROOT_PASSWORD
+        from:
+          env: MYSQL_ROOT_PASSWORD
+      - name: MYSQL_DATABASE
+        value: supertokens
+    volumes:
+      - supertokens-mysql-supertokens-mysql-data:/var/lib/mysql

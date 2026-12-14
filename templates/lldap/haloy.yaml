@@ -1,0 +1,25 @@
+name: lldap
+server: localhost
+targets:
+  lldap:
+    image: lldap/lldap:v0.6.4-debian
+    port: "17170"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: LLDAP_JWT_SECRET
+        from:
+          env: LLDAP__LLDAP_JWT_SECRET
+      - name: LLDAP_LDAP_BASE_DN
+        value: dc=example,dc=com
+      - name: LLDAP_LDAP_USER_DN
+        value: admin
+      - name: LLDAP_LDAP_USER_PASS
+        from:
+          env: ADMIN_PASSWORD
+      - name: LLDAP_LDAP_USER_EMAIL
+        value: admin@example.com
+      - name: LLDAP_DATABASE_URL
+        value: sqlite:///data/lldap.db?mode=rwc
+    volumes:
+      - lldap-lldap-data:/data

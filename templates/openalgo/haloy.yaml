@@ -1,0 +1,74 @@
+name: openalgo
+server: localhost
+targets:
+  openalgo:
+    image: marketcalls/openalgo:ee12327
+    port: "5000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ENV_CONFIG_VERSION
+        value: 1.0.7
+      - name: FLASK_ENV
+        value: production
+      - name: FLASK_DEBUG
+        value: "False"
+      - name: FLASK_HOST_IP
+        value: 0.0.0.0
+      - name: FLASK_PORT
+        value: "5000"
+      - name: TZ
+        value: Asia/Kolkata
+      - name: HOST_SERVER
+        value: https://app.example.com
+      - name: REDIRECT_URL
+        value: https://app.example.com/<broker>/callback
+      - name: VALID_BROKERS
+        value: fivepaisa,fivepaisaxts,aliceblue,angel,arrow,compositedge,dhan,dhan_sandbox,definedge,deltaexchange,firstock,flattrade,fyers,groww,hdfcsecurities,hdfcsky,ibulls,iifl,iiflcapital,indmoney,jainamxts,kotak,motilal,mstock,nubra,nuvama,paytm,pocketful,rmoney,rupeezy,sahi,samco,shoonya,tradejini,tradesmart,upstox,wisdom,zebu,zerodha
+      - name: APP_KEY
+        from:
+          env: APP_KEY
+      - name: API_KEY_PEPPER
+        from:
+          env: API_KEY_PEPPER
+      - name: FERNET_SALT
+        from:
+          env: FERNET_SALT
+      - name: DATABASE_URL
+        value: sqlite:////app/db/openalgo.db
+      - name: LATENCY_DATABASE_URL
+        value: sqlite:////app/db/latency.db
+      - name: LOGS_DATABASE_URL
+        value: sqlite:////app/db/logs.db
+      - name: HEALTH_DATABASE_URL
+        value: sqlite:////app/db/health.db
+      - name: SANDBOX_DATABASE_URL
+        value: sqlite:////app/db/sandbox.db
+      - name: HISTORIFY_DATABASE_URL
+        value: sqlite:////app/db/historify.db
+      - name: NGROK_ALLOW
+        value: "FALSE"
+      - name: WEBSOCKET_HOST
+        value: 0.0.0.0
+      - name: WEBSOCKET_PORT
+        value: "8765"
+      - name: WEBSOCKET_URL
+        value: wss://app.example.com
+      - name: OPENBLAS_NUM_THREADS
+        value: "2"
+      - name: OMP_NUM_THREADS
+        value: "2"
+      - name: MKL_NUM_THREADS
+        value: "2"
+      - name: NUMEXPR_NUM_THREADS
+        value: "2"
+      - name: NUMBA_NUM_THREADS
+        value: "2"
+      - name: STRATEGY_MEMORY_LIMIT_MB
+        value: "1024"
+    volumes:
+      - openalgo-openalgo-db:/app/db
+      - openalgo-openalgo-log:/app/log
+      - openalgo-openalgo-strategies:/app/strategies
+      - openalgo-openalgo-keys:/app/keys
+      - openalgo-openalgo-tmp:/app/tmp

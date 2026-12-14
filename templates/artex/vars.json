@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "RUNNER_TOKEN": "password:32"
+  },
+  "derived": {}
+}

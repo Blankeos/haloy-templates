@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "SERVER_TOKEN": "password:48",
+    "SECRET_KEY": "hash:64"
+  },
+  "derived": {}
+}

@@ -1,0 +1,10 @@
+name: nezha
+server: localhost
+targets:
+  nezha:
+    image: ghcr.io/nezhahq/nezha:v1.9.10
+    port: "8008"
+    domains:
+      - domain: app.example.com
+    volumes:
+      - nezha-nezha-data:/dashboard/data

@@ -1,0 +1,55 @@
+name: foliowiki
+server: localhost
+targets:
+  foliowiki:
+    health_check_path: /api/health
+    image: ghcr.io/evergreen-it-dev/folio:v0.4.6
+    port: "4870"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: PORT
+        value: "4870"
+      - name: DATABASE_URL
+        from:
+          env: FOLIOWIKI__DATABASE_URL
+      - name: REDIS_URL
+        value: redis://foliowiki-redis:6379
+      - name: PUBLIC_URL
+        value: https://app.example.com
+      - name: ASSET_BACKEND
+        value: local
+      - name: FOLIO_SECRET
+        from:
+          env: FOLIO_SECRET
+      - name: CURSOR_AGENT_WORKSPACE_ROOT
+        value: /app/data/assistant/workspaces
+      - name: CURSOR_AGENT_STATE_DIR
+        value: /app/data/assistant/state
+    volumes:
+      - foliowiki-folio-data:/app/data
+  foliowiki-postgres:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: folio
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: folio
+    volumes:
+      - foliowiki-folio-pg:/var/lib/postgresql/data
+  foliowiki-redis:
+    preset: database
+    image:
+      repository: foliowiki-redis
+      tag: latest
+      build_config:
+        context: ./foliowiki-redis
+        push: server
+    port: "6379"

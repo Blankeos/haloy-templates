@@ -1,0 +1,18 @@
+name: openfault
+server: localhost
+targets:
+  openfault:
+    image: ghcr.io/openfault/openfault:0.1.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: OPENFAULT_BASE_URL
+        value: https://app.example.com
+      - name: OPENFAULT_TRUST_PROXY
+        value: "1"
+      - name: OPENFAULT_SETUP_TOKEN
+        from:
+          env: SETUP_TOKEN
+    volumes:
+      - openfault-openfault-data:/data

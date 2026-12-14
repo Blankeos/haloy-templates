@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "INLINE_HASH_32": "hash:32",
+    "INLINE_BASE64_32": "base64:32"
+  },
+  "derived": {}
+}

@@ -1,0 +1,19 @@
+name: marimo
+server: localhost
+targets:
+  marimo:
+    image:
+      repository: marimo
+      tag: latest
+      build_config:
+        context: ./marimo
+        push: server
+    port: "2718"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: MARIMO_TOKEN
+        from:
+          env: MARIMO_TOKEN
+    volumes:
+      - marimo-marimo-data:/app

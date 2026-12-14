@@ -25,10 +25,10 @@ targets:
       - pterodactyl-pterodb:/var/lib/mysql
   pterodactyl-cache:
     preset: database
-    image: redis:alpine
+    image: redis:7-alpine
     port: "6379"
   pterodactyl-panel:
-    image: ghcr.io/pterodactyl/panel:latest
+    image: ghcr.io/pterodactyl/panel:v2.0.0
     port: "80"
     domains:
       - domain: app.example.com

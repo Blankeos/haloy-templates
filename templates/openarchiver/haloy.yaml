@@ -1,0 +1,105 @@
+name: openarchiver
+server: localhost
+targets:
+  openarchiver-open-archiver:
+    image: logiclabshq/open-archiver:v0.6.2
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: PORT_BACKEND
+        value: "4000"
+      - name: PORT_FRONTEND
+        value: "3000"
+      - name: APP_URL
+        value: https://app.example.com
+      - name: ORIGIN
+        value: https://app.example.com
+      - name: DATABASE_URL
+        from:
+          env: OPENARCHIVER_OPEN_ARCHIVER__DATABASE_URL
+      - name: MEILI_HOST
+        value: http://openarchiver-meilisearch:7700
+      - name: MEILI_MASTER_KEY
+        from:
+          env: MEILI_MASTER_KEY
+      - name: REDIS_HOST
+        value: openarchiver-valkey
+      - name: REDIS_PORT
+        value: "6379"
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+      - name: STORAGE_TYPE
+        value: local
+      - name: STORAGE_LOCAL_ROOT_PATH
+        value: /var/data/open-archiver
+      - name: BODY_SIZE_LIMIT
+        value: 100M
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: JWT_EXPIRES_IN
+        value: 7d
+      - name: ENCRYPTION_KEY
+        from:
+          env: ENCRYPTION_KEY
+      - name: TIKA_URL
+        value: http://openarchiver-tika:9998
+    volumes:
+      - openarchiver-oa-data:/var/data/open-archiver
+  openarchiver-postgres:
+    preset: database
+    image: postgres:17-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: open_archive
+      - name: POSTGRES_USER
+        value: admin
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - openarchiver-oa-pgdata:/var/lib/postgresql/data
+  openarchiver-valkey:
+    preset: database
+    image:
+      repository: openarchiver-valkey
+      tag: latest
+      build_config:
+        context: ./openarchiver-valkey
+        push: server
+    port: "6379"
+    env:
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+    volumes:
+      - openarchiver-oa-valkey:/data
+  openarchiver-meilisearch:
+    preset: service
+    image:
+      repository: openarchiver-meilisearch
+      tag: latest
+      build_config:
+        context: ./openarchiver-meilisearch
+        push: server
+    port: "8080"
+    env:
+      - name: MEILI_MASTER_KEY
+        from:
+          env: MEILI_MASTER_KEY
+    volumes:
+      - openarchiver-oa-meili:/meili_data
+  openarchiver-tika:
+    preset: service
+    image:
+      repository: openarchiver-tika
+      tag: latest
+      build_config:
+        context: ./openarchiver-tika
+        push: server
+    port: "8080"

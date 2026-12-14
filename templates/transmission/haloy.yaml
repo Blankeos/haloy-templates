@@ -1,0 +1,22 @@
+name: transmission
+server: localhost
+targets:
+  transmission:
+    image: linuxserver/transmission:4.0.6
+    port: "9091"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: Africa/Cairo
+      - name: PASS
+        from:
+          env: TRANSMISSION_PASSWORD
+    volumes:
+      - transmission-config:/config
+      - transmission-downloads:/downloads
+      - transmission-watch:/watch

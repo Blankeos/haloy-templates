@@ -1,0 +1,13 @@
+name: embystat
+server: localhost
+targets:
+  embystat:
+    image: uping/embystat:beta-linux-x64
+    port: "6555"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TZ
+        value: Africa/Cairo
+    volumes:
+      - embystat-config:/app/config

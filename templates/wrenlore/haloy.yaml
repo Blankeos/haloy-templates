@@ -1,0 +1,51 @@
+name: wrenlore
+server: localhost
+targets:
+  wrenlore:
+    health_check_path: /api/health
+    image: ghcr.io/wrenlore/wrenlore:0.2.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: APP_URL
+        value: https://app.example.com
+      - name: APP_SECRET
+        from:
+          env: APP_SECRET
+      - name: DATABASE_URL
+        from:
+          env: WRENLORE__DATABASE_URL
+      - name: REDIS_URL
+        value: redis://wrenlore-redis:6379
+      - name: MAIL_DRIVER
+        value: log
+    volumes:
+      - wrenlore-wrenlore-storage:/app/data/storage
+  wrenlore-db:
+    preset: database
+    image: pgvector/pgvector:pg18@sha256:38681dc6eaf55308e2a4c6de392d131652dcfac70e1263e35cd9b5ea3fe39782
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: wrenlore
+      - name: POSTGRES_USER
+        value: wrenlore
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+    volumes:
+      - wrenlore-wrenlore-postgres:/var/lib/postgresql
+  wrenlore-redis:
+    preset: database
+    image:
+      repository: wrenlore-redis
+      tag: latest
+      build_config:
+        context: ./wrenlore-redis
+        push: server
+    port: "6379"
+    volumes:
+      - wrenlore-wrenlore-redis:/data

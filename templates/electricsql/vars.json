@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "PG_PASSWORD": "password:32",
+    "ELECTRIC_SECRET": "password:32"
+  },
+  "derived": {
+    "ELECTRICSQL__DATABASE_URL": "postgresql://postgres:${PG_PASSWORD}@electricsql-postgres:5432/electric?sslmode=disable"
+  }
+}

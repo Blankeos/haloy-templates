@@ -1,0 +1,7 @@
+{
+  "secrets": {
+    "RELAY_API_KEY": "password:32",
+    "RELAY_ADMIN_KEY": "password:32"
+  },
+  "derived": {}
+}

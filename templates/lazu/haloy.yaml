@@ -1,0 +1,148 @@
+name: lazu
+server: localhost
+targets:
+  lazu:
+    health_check_path: /readyz
+    image: ghcr.io/lazu-ai/lazu/frontend:v0.7.304
+    port: "80"
+    domains:
+      - domain: app.example.com
+  lazu-backend:
+    health_check_path: /readyz
+    preset: service
+    image:
+      repository: lazu-backend
+      tag: latest
+      build_config:
+        context: ./lazu-backend
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: LAZU_BACKEND__DATABASE_URL
+      - name: TELEMETRY_DATABASE_URL
+        from:
+          env: LAZU_BACKEND__TELEMETRY_DATABASE_URL
+      - name: REDIS_CONN_STRING
+        from:
+          env: LAZU_BACKEND__REDIS_CONN_STRING
+      - name: PROCESS_ROLE
+        value: api
+      - name: LAZU_RUN_MIGRATIONS_ON_START
+        value: "true"
+      - name: LAZU_BOOTSTRAP_LEDGER_ON_START
+        value: "true"
+      - name: ROOT_USERNAME
+        value: root
+      - name: ROOT_PASSWORD
+        from:
+          env: ROOT_PASSWORD
+      - name: SESSION_SECRET
+        from:
+          env: SESSION_SECRET
+      - name: CRYPTO_SECRET
+        from:
+          env: CRYPTO_SECRET
+      - name: FRONTEND_BASE_URL
+        value: https://app.example.com
+      - name: LOG_LEVEL
+        value: warn
+      - name: ACCESS_LOG
+        value: "false"
+      - name: GORM_LOG_LEVEL
+        value: error
+      - name: ERROR_LOG_ENABLED
+        value: "true"
+      - name: TZ
+        value: UTC
+      - name: GOMEMLIMIT
+        value: 384MiB
+      - name: GOGC
+        value: "50"
+    volumes:
+      - lazu-lazu-backend-data:/data
+  lazu-jobs:
+    preset: service
+    image:
+      repository: lazu-jobs
+      tag: latest
+      build_config:
+        context: ./lazu-jobs
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: LAZU_JOBS__DATABASE_URL
+      - name: TELEMETRY_DATABASE_URL
+        from:
+          env: LAZU_JOBS__TELEMETRY_DATABASE_URL
+      - name: REDIS_CONN_STRING
+        from:
+          env: LAZU_JOBS__REDIS_CONN_STRING
+      - name: PROCESS_ROLE
+        value: worker
+      - name: LAZU_MIGRATION_MODE
+        value: validate
+      - name: SESSION_SECRET
+        from:
+          env: SESSION_SECRET
+      - name: CRYPTO_SECRET
+        from:
+          env: CRYPTO_SECRET
+      - name: LOG_LEVEL
+        value: warn
+      - name: GORM_LOG_LEVEL
+        value: error
+      - name: TRENDING_CACHE_WARMER_BASE_URL
+        value: http://lazu-backend:3000
+      - name: GOMEMLIMIT
+        value: 128MiB
+      - name: GOGC
+        value: "50"
+    volumes:
+      - lazu-lazu-backend-data:/data
+  lazu-redis:
+    preset: database
+    image:
+      repository: lazu-redis
+      tag: latest
+      build_config:
+        context: ./lazu-redis
+        push: server
+    port: "6379"
+    env:
+      - name: REDIS_PASSWORD
+        from:
+          env: REDIS_PASSWORD
+    volumes:
+      - lazu-lazu-redis-data:/data
+  lazu-postgres:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: lazu
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: lazu_app
+    volumes:
+      - lazu-lazu-postgres-data:/var/lib/postgresql/data
+  lazu-telemetry:
+    preset: database
+    image: postgres:16-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: lazu
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: lazu_telemetry
+    volumes:
+      - lazu-lazu-telemetry-data:/var/lib/postgresql/data

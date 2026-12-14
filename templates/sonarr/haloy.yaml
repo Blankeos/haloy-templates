@@ -1,0 +1,19 @@
+name: sonarr
+server: localhost
+targets:
+  sonarr:
+    image: linuxserver/sonarr:4.0.20
+    port: "8989"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: UTC
+    volumes:
+      - sonarr-config:/config
+      - /path/to/tv:/tv
+      - /path/to/downloads:/downloads

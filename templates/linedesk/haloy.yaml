@@ -1,0 +1,179 @@
+name: linedesk
+server: localhost
+targets:
+  linedesk-postgres:
+    preset: database
+    image:
+      repository: linedesk-postgres
+      tag: latest
+      build_config:
+        context: ./linedesk-postgres
+        push: server
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: linedesk
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: linedesk
+    volumes:
+      - linedesk-linedesk-pgdata:/var/lib/postgresql/data
+  linedesk-electric:
+    health_check_path: /v1/health
+    preset: service
+    image:
+      repository: linedesk-electric
+      tag: latest
+      build_config:
+        context: ./linedesk-electric
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: LINEDESK_ELECTRIC__DATABASE_URL
+      - name: ELECTRIC_SECRET
+        from:
+          env: ELECTRIC_SECRET
+      - name: ELECTRIC_USAGE_REPORTING
+        value: "false"
+      - name: ELECTRIC_DB_POOL_SIZE
+        value: "10"
+  linedesk-api:
+    preset: service
+    image:
+      repository: linedesk-api
+      tag: latest
+      build_config:
+        context: ./linedesk-api
+        push: server
+    port: "8080"
+    env:
+      - name: DATABASE_URL
+        from:
+          env: LINEDESK_API__DATABASE_URL
+      - name: ELECTRIC_URL
+        value: http://linedesk-electric:3000
+      - name: ELECTRIC_SECRET
+        from:
+          env: ELECTRIC_SECRET
+      - name: PORT
+        value: "3100"
+      - name: PUBLIC_URL
+        value: https://app.example.com
+      - name: WEB_ORIGIN
+        value: https://app.example.com
+      - name: BETTER_AUTH_URL
+        value: https://app.example.com
+      - name: BETTER_AUTH_SECRET
+        from:
+          env: BETTER_AUTH_SECRET
+      - name: SECRETS_KEY
+        from:
+          env: SECRETS_KEY
+      - name: AGENT_API_TOKEN
+        from:
+          env: AGENT_API_TOKEN
+      - name: LIVEKIT_API_KEY
+        from:
+          env: LINEDESK_API__LIVEKIT_API_KEY
+      - name: LIVEKIT_API_SECRET
+        from:
+          env: LIVEKIT_API_SECRET
+      - name: LIVEKIT_URL
+        value: ws://linedesk-livekit:7880
+      - name: LIVEKIT_SIP_ENDPOINT
+        value: 127.0.0.1
+      - name: TRUSTED_PROXIES
+        value: 172.16.0.0/12,10.0.0.0/8,192.168.0.0/16
+      - name: RECORDINGS_DIR
+        value: /recordings
+    volumes:
+      - linedesk-linedesk-recordings:/recordings
+  linedesk-web:
+    preset: service
+    image:
+      repository: linedesk-web
+      tag: latest
+      build_config:
+        context: ./linedesk-web
+        push: server
+    port: "8080"
+  linedesk-proxy:
+    image: ghcr.io/linedesk/linedesk/proxy:v0.2.15
+    port: "80"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: LINEDESK_TRUSTED_PROXY_RANGES
+        value: 172.16.0.0/12 10.0.0.0/8 192.168.0.0/16
+    volumes:
+      - linedesk-linedesk-caddy-data:/data
+  linedesk-redis:
+    preset: database
+    image:
+      repository: linedesk-redis
+      tag: latest
+      build_config:
+        context: ./linedesk-redis
+        push: server
+    port: "6379"
+    volumes:
+      - linedesk-linedesk-redis-data:/data
+  linedesk-livekit:
+    preset: service
+    image:
+      repository: linedesk-livekit
+      tag: latest
+      build_config:
+        context: ./linedesk-livekit
+        push: server
+    port: "7881"
+    env:
+      - name: LIVEKIT_CONFIG
+        from:
+          env: LINEDESK_LIVEKIT__LIVEKIT_CONFIG
+  linedesk-livekit-sip:
+    preset: service
+    image:
+      repository: linedesk-livekit-sip
+      tag: latest
+      build_config:
+        context: ./linedesk-livekit-sip
+        push: server
+    port: "8080"
+    env:
+      - name: SIP_CONFIG_BODY
+        from:
+          env: LINEDESK_LIVEKIT_SIP__SIP_CONFIG_BODY
+  linedesk-agent:
+    preset: service
+    image:
+      repository: linedesk-agent
+      tag: latest
+      build_config:
+        context: ./linedesk-agent
+        push: server
+    port: "8080"
+    env:
+      - name: AGENT_API_TOKEN
+        from:
+          env: AGENT_API_TOKEN
+      - name: LIVEKIT_API_KEY
+        from:
+          env: LINEDESK_AGENT__LIVEKIT_API_KEY
+      - name: LIVEKIT_API_SECRET
+        from:
+          env: LIVEKIT_API_SECRET
+      - name: LINEDESK_API_URL
+        value: http://linedesk-proxy:3100
+      - name: LIVEKIT_URL
+        value: ws://linedesk-livekit:7880
+      - name: AGENT_IDLE_PROCESSES
+        value: "1"
+      - name: GREETING_CACHE_DIR
+        value: /var/cache/linedesk/greetings
+    volumes:
+      - linedesk-linedesk-greetings:/var/cache/linedesk/greetings

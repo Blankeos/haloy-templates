@@ -1,0 +1,26 @@
+name: pocketpress
+server: localhost
+targets:
+  pocketpress:
+    image: pocketpress-pocketpress
+    port: "8090"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PP_ENV
+        value: production
+      - name: PP_PUBLIC_URL
+        value: https://app.example.com
+      - name: PP_APP_SECRET
+        from:
+          env: APP_SECRET
+      - name: PP_ENCRYPTION_KEY
+        from:
+          env: ENCRYPTION_KEY
+      - name: PP_SETUP_TOKEN
+        from:
+          env: SETUP_TOKEN
+      - name: PP_BACKUP_AUTO
+        value: "true"
+    volumes:
+      - pocketpress-pocketpress-data:/app/data

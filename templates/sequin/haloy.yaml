@@ -1,0 +1,57 @@
+name: sequin
+server: localhost
+targets:
+  sequin:
+    image: sequin/sequin:v0.14.6
+    port: "7376"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PG_HOSTNAME
+        value: sequin-postgres
+      - name: PG_DATABASE
+        value: sequin
+      - name: PG_PORT
+        value: "5432"
+      - name: PG_USERNAME
+        value: postgres
+      - name: PG_PASSWORD
+        from:
+          env: PG_PASSWORD
+      - name: PG_POOL_SIZE
+        value: "20"
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+      - name: VAULT_KEY
+        from:
+          env: VAULT_KEY
+      - name: REDIS_URL
+        value: redis://sequin-redis:6379
+      - name: SERVER_HOST
+        value: app.example.com
+  sequin-postgres:
+    preset: database
+    image:
+      repository: sequin-postgres
+      tag: latest
+      build_config:
+        context: ./sequin-postgres
+        push: server
+    port: "5432"
+    env:
+      - name: POSTGRES_DB
+        value: sequin
+      - name: POSTGRES_USER
+        value: postgres
+      - name: POSTGRES_PASSWORD
+        from:
+          env: PG_PASSWORD
+    volumes:
+      - sequin-sequin-pgdata:/var/lib/postgresql/data
+  sequin-redis:
+    preset: database
+    image: redis:7
+    port: "6379"
+    volumes:
+      - sequin-sequin-redisdata:/data

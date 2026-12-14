@@ -1,0 +1,58 @@
+name: feasible
+server: localhost
+targets:
+  feasible:
+    image: ghcr.io/feasible-analytics/feasible:0.0.79
+    port: "19301"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: FEASIBLE_APP_BASE_URL
+        value: https://app.example.com
+      - name: FEASIBLE_INGEST_SALT
+        from:
+          env: INGEST_SALT
+      - name: FEASIBLE_INGEST_TRUSTED_PROXIES
+        value: 10.0.0.0/8,172.16.0.0/12
+      - name: FEASIBLE_OPERATOR_EMAIL
+        value: admin@app.example.com
+    volumes:
+      - feasible-feasible-data:/data
+  feasible-migrate:
+    preset: service
+    image:
+      repository: feasible-migrate
+      tag: latest
+      build_config:
+        context: ./feasible-migrate
+        push: server
+    port: "8080"
+    env:
+      - name: FEASIBLE_APP_BASE_URL
+        value: https://app.example.com
+      - name: FEASIBLE_INGEST_SALT
+        from:
+          env: INGEST_SALT
+      - name: FEASIBLE_OPERATOR_EMAIL
+        value: admin@app.example.com
+    volumes:
+      - feasible-feasible-data:/data
+  feasible-account:
+    preset: service
+    image:
+      repository: feasible-account
+      tag: latest
+      build_config:
+        context: ./feasible-account
+        push: server
+    port: "8080"
+    env:
+      - name: FEASIBLE_APP_BASE_URL
+        value: https://app.example.com
+      - name: FEASIBLE_INGEST_SALT
+        from:
+          env: INGEST_SALT
+      - name: FEASIBLE_OPERATOR_EMAIL
+        value: admin@app.example.com
+    volumes:
+      - feasible-feasible-data:/data

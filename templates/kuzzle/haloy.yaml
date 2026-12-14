@@ -1,0 +1,36 @@
+name: kuzzle
+server: localhost
+targets:
+  kuzzle:
+    image: kuzzleio/kuzzle:2.63.1
+    port: "7512"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: NODE_ENV
+        value: production
+      - name: kuzzle_services__storageEngine__client__node
+        value: http://kuzzle-elasticsearch:9200
+      - name: kuzzle_services__internalCache__node__host
+        value: kuzzle-redis
+      - name: kuzzle_services__memoryStorage__node__host
+        value: kuzzle-redis
+  kuzzle-elasticsearch:
+    preset: database
+    image: kuzzleio/elasticsearch:7.17.29
+    port: "9200"
+    env:
+      - name: discovery.type
+        value: single-node
+      - name: cluster.name
+        value: kuzzle
+      - name: ES_JAVA_OPTS
+        value: -Xms512m -Xmx512m
+    volumes:
+      - kuzzle-kuzzle-esdata:/usr/share/elasticsearch/data
+  kuzzle-redis:
+    preset: database
+    image: redis:7-alpine
+    port: "6379"
+    volumes:
+      - kuzzle-kuzzle-redis:/data

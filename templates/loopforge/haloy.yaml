@@ -1,0 +1,98 @@
+name: loopforge
+server: localhost
+targets:
+  loopforge-mysql:
+    preset: database
+    image:
+      repository: loopforge-mysql
+      tag: latest
+      build_config:
+        context: ./loopforge-mysql
+        push: server
+    port: "3306"
+    env:
+      - name: MYSQL_DATABASE
+        value: loopforge
+      - name: MYSQL_USER
+        value: loopforge
+      - name: MYSQL_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: MYSQL_ROOT_PASSWORD
+        from:
+          env: DB_ROOT_PASSWORD
+    volumes:
+      - loopforge-mysql-data:/var/lib/mysql
+  loopforge:
+    health_check_path: /api/health?ready=1
+    image:
+      repository: loopforge
+      tag: latest
+      build_config:
+        context: ./loopforge
+        push: server
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: AGENTFLOW_HTTP_PORT
+        value: "8080"
+      - name: AGENTFLOW_MYSQL_DSN
+        from:
+          env: LOOPFORGE__AGENTFLOW_MYSQL_DSN
+      - name: AGENTFLOW_SESSION_SECRET
+        from:
+          env: SESSION_SECRET
+      - name: AGENTFLOW_PROJECT_CREDENTIAL_KEY
+        from:
+          env: PROJECT_CREDENTIAL_KEY
+      - name: AGENTFLOW_CREDENTIAL_KEYS
+        from:
+          env: LOOPFORGE__AGENTFLOW_CREDENTIAL_KEYS
+      - name: AGENTFLOW_AUTH_REQUIRED
+        value: "true"
+      - name: AGENTFLOW_ALLOW_SIGNUP
+        value: "true"
+      - name: AGENTFLOW_SECURE_COOKIES
+        value: "false"
+      - name: AGENTFLOW_PUBLIC_URL
+        value: https://app.example.com
+      - name: AGENTFLOW_PLATFORM_MCP_URL
+        value: http://loopforge:8080
+      - name: AGENTFLOW_EVOLUTION_AUTO_ENABLED
+        value: "false"
+      - name: AGENTFLOW_BOT_WORKERS_ENABLED
+        value: "true"
+      - name: AGENTFLOW_BOT_BODY_RETENTION_DAYS
+        value: "90"
+      - name: AGENTFLOW_BOT_RECORD_RETENTION_DAYS
+        value: "180"
+      - name: AGENTFLOW_WORKSPACE_IDLE_TIMEOUT
+        value: 1h
+      - name: AGENTFLOW_ASSISTANT_SESSION_DIR
+        value: /data/assistant
+      - name: AGENTFLOW_CLARIFY_SESSION_DIR
+        value: /data/clarify
+      - name: AGENTFLOW_DOCKER_NETWORK
+        from:
+          env: COMPOSE_PROJECT_NAME_default
+      - name: AGENTFLOW_ISOLATED_IMAGE
+        value: ghcr.io/tencent/loopforge:0.4.3
+      - name: AGENTFLOW_CONVERSATION_DIR
+        value: /etc/dokploy/compose//files/loopforge-data/conversations
+      - name: AGENTFLOW_RUNTIME_CLI_DIR
+        value: /etc/dokploy/compose//files/loopforge-data/cli
+      - name: HOME
+        value: /etc/dokploy/compose//files/loopforge-data/home
+      - name: AGENTFLOW_RUNNER_BINARY
+        value: /app/bin/agentflow-runner-{os}-{arch}
+      - name: AGENTFLOW_GATE_MCP_BINARY
+        value: /app/bin/agentflow-gate-mcp-{os}-{arch}
+      - name: LOOPFORGE_OFFLINE
+        value: "0"
+      - name: LOOPFORGE_RELEASE_CHECK
+        value: "1"
+    volumes:
+      - loopforge-platform-data:/data
+      - loopforge-loopforge-data:/etc/dokploy/compose//files/loopforge-data
+      - /var/run/docker.sock:/var/run/docker.sock

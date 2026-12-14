@@ -1,0 +1,10 @@
+{
+  "secrets": {
+    "AUTH_TOKEN": "password:64",
+    "VAULT_KEY": "base64:32",
+    "DB_PASSWORD": "password:32"
+  },
+  "derived": {
+    "NOD__DATABASE_URL": "postgres://nod:${DB_PASSWORD}@nod-postgres:5432/nod"
+  }
+}

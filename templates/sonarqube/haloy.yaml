@@ -1,0 +1,34 @@
+name: sonarqube
+server: localhost
+targets:
+  sonarqube:
+    image: sonarqube:26.12.0.136340-community
+    port: "9000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SONAR_JDBC_URL
+        value: jdbc:postgresql://sonarqube-db:5432/sonar
+      - name: SONAR_JDBC_USERNAME
+        value: sonar
+      - name: SONAR_JDBC_PASSWORD
+        from:
+          env: DB_PASSWORD
+    volumes:
+      - sonarqube-sonarqube-data:/opt/sonarqube/data
+      - sonarqube-sonarqube-extensions:/opt/sonarqube/extensions
+      - sonarqube-sonarqube-logs:/opt/sonarqube/logs
+  sonarqube-db:
+    preset: database
+    image: postgres:15-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: sonar
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: sonar
+    volumes:
+      - sonarqube-postgresql:/var/lib/postgresql/data

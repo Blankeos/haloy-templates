@@ -1,0 +1,9 @@
+{
+  "secrets": {
+    "AUTH_SECRET": "password:64",
+    "DB_PASSWORD": "password:32"
+  },
+  "derived": {
+    "LEAFDESK__DATABASE_URL": "postgres://leafdesk:${DB_PASSWORD}@leafdesk-db:5432/leafdesk"
+  }
+}

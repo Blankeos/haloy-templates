@@ -1,0 +1,12 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "SECRET_KEY": "password:50",
+    "ENCRYPTION_KEY_SALT": "password:32"
+  },
+  "derived": {
+    "BRIGHTBEAN_STUDIO_MIGRATE__DATABASE_URL": "postgres://postgres:${POSTGRES_PASSWORD}@brightbean-studio-postgres:5432/brightbean",
+    "BRIGHTBEAN_STUDIO_APP__DATABASE_URL": "postgres://postgres:${POSTGRES_PASSWORD}@brightbean-studio-postgres:5432/brightbean",
+    "BRIGHTBEAN_STUDIO_WORKER__DATABASE_URL": "postgres://postgres:${POSTGRES_PASSWORD}@brightbean-studio-postgres:5432/brightbean"
+  }
+}

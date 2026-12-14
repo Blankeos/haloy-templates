@@ -1,0 +1,16 @@
+name: pwpush
+server: localhost
+targets:
+  pwpush:
+    image: pglombardo/pwpush:2.20.0
+    port: "5100"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: DATABASE_URL
+        value: sqlite3:/opt/PasswordPusher/db/db.sqlite3
+      - name: SECRET_KEY_BASE
+        from:
+          env: SECRET_KEY_BASE
+    volumes:
+      - pwpush-pwpush-db:/opt/PasswordPusher/db

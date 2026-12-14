@@ -3,7 +3,7 @@ server: localhost
 targets:
   appwrite:
     health_check_path: /v1/health/version
-    image: appwrite/appwrite:2.7.0
+    image: appwrite/appwrite:2.8.0
     port: "80"
     domains:
       - domain: sites.app.example.com
@@ -230,6 +230,8 @@ targets:
         value: "15778800"
       - name: _APP_MAINTENANCE_RETENTION_SCHEDULES
         value: "86400"
+      - name: _APP_MAINTENANCE_RETENTION_RENDITION
+        value: "43200"
       - name: _APP_MAINTENANCE_RETENTION_ALERTS
         value: "7776000"
       - name: _APP_GRAPHQL_INTROSPECTION
@@ -253,15 +255,17 @@ targets:
       - appwrite-appwrite-functions:/storage/functions
       - appwrite-appwrite-sites:/storage/sites
       - appwrite-appwrite-builds:/storage/builds
+      - appwrite-appwrite-videos:/storage/videos
+      - appwrite-appwrite-videos-tmp:/storage/videos-tmp
   appwrite-console:
     preset: service
-    image: appwrite/new:1.2.138-self-hosted
+    image: appwrite/new:1.2.401-self-hosted
     port: "3000"
     env:
       - name: VITE_CONSOLE_PROFILE
         value: self-hosted
       - name: VITE_APPWRITE_VERSION
-        value: 2.7.0
+        value: 2.8.0
       - name: APPWRITE_ENDPOINT_SAME_ORIGIN
         value: "true"
       - name: VITE_GROWTH_ENDPOINT
@@ -418,7 +422,7 @@ targets:
       - name: _APP_WORKERS_NUM
         value: "1"
       - name: _APP_WORKER_MAX_COROUTINES
-        value: "83"
+        value: "75"
       - name: _APP_WORKER_PER_CORE
         value: "6"
       - name: _APP_OPENSSL_KEY_V1
@@ -577,6 +581,12 @@ targets:
         value: "1209600"
       - name: _APP_MAINTENANCE_RETENTION_AUDIT_CONSOLE
         value: "15778800"
+      - name: _APP_MAINTENANCE_RETENTION_RENDITION
+        value: "43200"
+      - name: _APP_VIDEOS_ENCODE_TIMEOUT
+        value: "21600"
+      - name: _APP_VIDEOS_THREADS
+        value: "4"
     volumes:
       - appwrite-appwrite-uploads:/storage/uploads
       - appwrite-appwrite-cache:/storage/cache
@@ -584,8 +594,74 @@ targets:
       - appwrite-appwrite-sites:/storage/sites
       - appwrite-appwrite-builds:/storage/builds
       - appwrite-appwrite-certificates:/storage/certificates
+      - appwrite-appwrite-videos:/storage/videos
+      - appwrite-appwrite-videos-tmp:/storage/videos-tmp
       - appwrite-appwrite-config:/storage/config
       - appwrite-appwrite-imports:/storage/imports
+  appwrite-worker-mails:
+    preset: service
+    image:
+      repository: appwrite-worker-mails
+      tag: latest
+      build_config:
+        context: ./appwrite-worker-mails
+        push: server
+    port: "8080"
+    env:
+      - name: _APP_DNS
+        value: 8.8.8.8
+      - name: _APP_MEMORY_LIMIT
+        value: 512M
+      - name: _APP_WORKER_MAX_COROUTINES
+        value: "6"
+      - name: _APP_SYSTEM_EMAIL_NAME
+        value: Appwrite
+      - name: _APP_SYSTEM_EMAIL_ADDRESS
+        value: noreply@appwrite.io
+      - name: _APP_CONSOLE_DOMAIN
+        value: console.app.example.com
+      - name: _APP_OPTIONS_FORCE_HTTPS
+        value: disabled
+      - name: _APP_REDIS_HOST
+        value: appwrite-redis
+      - name: _APP_REDIS_PORT
+        value: "6379"
+      - name: _APP_EDITION
+        value: self-hosted
+      - name: _APP_ENV
+        value: production
+      - name: _APP_VERSION
+        value: 2.8.0
+  appwrite-worker-executions:
+    preset: service
+    image:
+      repository: appwrite-worker-executions
+      tag: latest
+      build_config:
+        context: ./appwrite-worker-executions
+        push: server
+    port: "8080"
+    env:
+      - name: _APP_ENV
+        value: production
+      - name: _APP_VERSION
+        value: 2.8.0
+      - name: _APP_EDITION
+        value: self-hosted
+      - name: _APP_MEMORY_LIMIT
+        value: 512M
+      - name: _APP_CONNECTIONS_DB_USAGE
+        from:
+          env: APPWRITE_WORKER_EXECUTIONS___APP_CONNECTIONS_DB_USAGE
+      - name: _APP_CONNECTIONS_DB_EXECUTIONS
+        from:
+          env: APPWRITE_WORKER_EXECUTIONS___APP_CONNECTIONS_DB_EXECUTIONS
+      - name: _APP_MAINTENANCE_RETENTION_EXECUTION
+        value: "1209600"
+      - name: _APP_REDIS_HOST
+        value: appwrite-redis
+      - name: _APP_REDIS_PORT
+        value: "6379"
   appwrite-task-scheduler:
     preset: service
     image:
@@ -749,6 +825,8 @@ targets:
         value: "15778800"
       - name: _APP_MAINTENANCE_RETENTION_SCHEDULES
         value: "86400"
+      - name: _APP_MAINTENANCE_RETENTION_RENDITION
+        value: "43200"
       - name: _APP_MAINTENANCE_RETENTION_ALERTS
         value: "7776000"
       - name: _APP_LOGGING_FORMAT
@@ -937,6 +1015,11 @@ targets:
         value: appwrite_default
       - name: DOCKER_NETWORK
         value: appwrite_default
+      - name: API_KEY
+        from:
+          env: JOBS_SECRET
+      - name: ALLOWED_VOLUMES
+        value: appwrite_appwrite-builds
       - name: ARTIFACT_ENDPOINT
         value: http://appwrite-orchestrator:8080
       - name: S3_REGION

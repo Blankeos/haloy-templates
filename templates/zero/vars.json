@@ -1,0 +1,11 @@
+{
+  "secrets": {
+    "DB_PASSWORD": "password:16",
+    "ADMIN_PASSWORD": "password:16"
+  },
+  "derived": {
+    "ZERO_CACHE__ZERO_UPSTREAM_DB": "postgres://postgres:${DB_PASSWORD}@zero-upstream-db:5432/zero",
+    "ZERO_CACHE__ZERO_CVR_DB": "postgres://postgres:${DB_PASSWORD}@zero-upstream-db:5432/zero",
+    "ZERO_CACHE__ZERO_CHANGE_DB": "postgres://postgres:${DB_PASSWORD}@zero-upstream-db:5432/zero"
+  }
+}

@@ -25,7 +25,7 @@ targets:
       - name: API_SERVER_ENABLED
         value: "true"
       - name: API_SERVER_HOST
-        value: 0.0.0.0
+        value: 127.0.0.1
       - name: API_SERVER_KEY
         from:
           env: API_KEY

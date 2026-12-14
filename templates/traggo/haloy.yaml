@@ -1,0 +1,20 @@
+name: traggo
+server: localhost
+targets:
+  traggo:
+    image: traggo/server:0.8.3
+    port: "3030"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: TRAGGO_DATABASE_DIALECT
+        value: sqlite3
+      - name: TRAGGO_DATABASE_CONNECTION
+        value: /data/traggo.db
+      - name: TRAGGO_DEFAULT_USER_NAME
+        value: admin
+      - name: TRAGGO_DEFAULT_USER_PASS
+        from:
+          env: ADMIN_PASSWORD
+    volumes:
+      - traggo-traggo-data:/data

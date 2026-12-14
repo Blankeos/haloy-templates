@@ -1,0 +1,13 @@
+name: papra
+server: localhost
+targets:
+  papra:
+    image: ghcr.io/papra-hq/papra:26.7.1-rootless
+    port: "1221"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: AUTH_SECRET
+        value: <redacted>      - SERVER_BASE_URL=https://app.example.com
+    volumes:
+      - papra-papra-data:/app/data

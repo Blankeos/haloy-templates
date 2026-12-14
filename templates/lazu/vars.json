@@ -1,0 +1,17 @@
+{
+  "secrets": {
+    "POSTGRES_PASSWORD": "password:32",
+    "REDIS_PASSWORD": "password:32",
+    "ROOT_PASSWORD": "password:24",
+    "SESSION_SECRET": "password:64",
+    "CRYPTO_SECRET": "password:64"
+  },
+  "derived": {
+    "LAZU_BACKEND__DATABASE_URL": "postgresql://lazu:${POSTGRES_PASSWORD}@lazu-postgres:5432/lazu_app?sslmode=disable",
+    "LAZU_BACKEND__TELEMETRY_DATABASE_URL": "postgresql://lazu:${POSTGRES_PASSWORD}@lazu-telemetry:5432/lazu_telemetry?sslmode=disable",
+    "LAZU_BACKEND__REDIS_CONN_STRING": "redis://default:${REDIS_PASSWORD}@lazu-redis:6379/0",
+    "LAZU_JOBS__DATABASE_URL": "postgresql://lazu:${POSTGRES_PASSWORD}@lazu-postgres:5432/lazu_app?sslmode=disable",
+    "LAZU_JOBS__TELEMETRY_DATABASE_URL": "postgresql://lazu:${POSTGRES_PASSWORD}@lazu-telemetry:5432/lazu_telemetry?sslmode=disable",
+    "LAZU_JOBS__REDIS_CONN_STRING": "redis://default:${REDIS_PASSWORD}@lazu-redis:6379/0"
+  }
+}

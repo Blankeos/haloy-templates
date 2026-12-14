@@ -1,0 +1,92 @@
+name: faraday
+server: localhost
+targets:
+  faraday:
+    health_check_path: /_api/config
+    image:
+      repository: faraday
+      tag: latest
+      build_config:
+        context: ./faraday
+        push: server
+    port: "5985"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PGSQL_USER
+        value: postgres
+      - name: PGSQL_PASSWD
+        from:
+          env: DB_PASSWORD
+      - name: PGSQL_HOST
+        value: faraday-db
+      - name: PGSQL_DBNAME
+        value: faraday
+      - name: REDIS_SERVER
+        value: faraday-redis
+    volumes:
+      - faraday-faraday:/home/faraday/.faraday
+  faraday-worker:
+    preset: service
+    image:
+      repository: faraday-worker
+      tag: latest
+      build_config:
+        context: ./faraday-worker
+        push: server
+    port: "8080"
+    env:
+      - name: PGSQL_USER
+        value: postgres
+      - name: PGSQL_PASSWD
+        from:
+          env: DB_PASSWORD
+      - name: PGSQL_HOST
+        value: faraday-db
+      - name: PGSQL_DBNAME
+        value: faraday
+      - name: REDIS_SERVER
+        value: faraday-redis
+    volumes:
+      - faraday-faraday:/home/faraday/.faraday
+  faraday-beat:
+    preset: service
+    image:
+      repository: faraday-beat
+      tag: latest
+      build_config:
+        context: ./faraday-beat
+        push: server
+    port: "8080"
+    env:
+      - name: PGSQL_USER
+        value: postgres
+      - name: PGSQL_PASSWD
+        from:
+          env: DB_PASSWORD
+      - name: PGSQL_HOST
+        value: faraday-db
+      - name: PGSQL_DBNAME
+        value: faraday
+      - name: REDIS_SERVER
+        value: faraday-redis
+    volumes:
+      - faraday-faraday:/home/faraday/.faraday
+  faraday-db:
+    preset: database
+    image: postgres:12.7-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: postgres
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: faraday
+    volumes:
+      - faraday-db:/var/lib/postgresql/data
+  faraday-redis:
+    preset: database
+    image: redis:8.4-alpine
+    port: "6379"

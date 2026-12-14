@@ -1,0 +1,28 @@
+name: serangkai
+server: localhost
+targets:
+  serangkai:
+    image: ghcr.io/sewadahapp/serangkai:0.9.0
+    port: "3000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: ADMIN_USERNAME
+        value: admin
+      - name: ADMIN_PASSWORD
+        from:
+          env: ADMIN_PASSWORD
+      - name: JWT_SECRET
+        from:
+          env: JWT_SECRET
+      - name: SHARE_SECRET
+        from:
+          env: SHARE_SECRET
+      - name: PUBLIC_BASE_URL
+        value: https://app.example.com
+      - name: STORAGE_PATH
+        value: /data/storage
+      - name: DATABASE_PATH
+        value: /data/serangkai.db
+    volumes:
+      - serangkai-serangkai-data:/data

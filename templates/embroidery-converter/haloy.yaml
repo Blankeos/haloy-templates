@@ -1,0 +1,11 @@
+name: embroidery-converter
+server: localhost
+targets:
+  embroidery-converter:
+    image: mavenwright/embroidery-converter:1.0.0
+    port: "8080"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: SHOW_CREDIT
+        value: "true"

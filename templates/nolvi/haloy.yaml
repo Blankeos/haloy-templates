@@ -1,0 +1,127 @@
+name: nolvi
+server: localhost
+targets:
+  nolvi-postgres:
+    preset: database
+    image: postgres:16
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: nolvi
+      - name: POSTGRES_PASSWORD
+        from:
+          env: POSTGRES_PASSWORD
+      - name: POSTGRES_DB
+        value: nolvi
+    volumes:
+      - nolvi-pgdata:/var/lib/postgresql/data
+  nolvi-signing-init:
+    preset: service
+    image:
+      repository: nolvi-signing-init
+      tag: latest
+      build_config:
+        context: ./nolvi-signing-init
+        push: server
+    port: "8080"
+    env:
+      - name: SIGNING_P12_PASSPHRASE
+        from:
+          env: SIGNING_PASSPHRASE
+    volumes:
+      - nolvi-signing:/signing
+  nolvi-api:
+    preset: service
+    image:
+      repository: nolvi-api
+      tag: latest
+      build_config:
+        context: ./nolvi-api
+        push: server
+    port: "8080"
+    env:
+      - name: PORT
+        value: "3000"
+      - name: DATABASE_URL
+        from:
+          env: NOLVI_API__DATABASE_URL
+      - name: BETTER_AUTH_SECRET
+        from:
+          env: AUTH_SECRET
+      - name: BETTER_AUTH_URL
+        value: https://app.example.com
+      - name: APP_ORIGIN
+        value: https://app.example.com
+      - name: PORTAL_APP_URL
+        value: https://app.example.com
+      - name: PORTAL_JWT_SECRET
+        from:
+          env: PORTAL_JWT_SECRET
+      - name: PAYMENT_LINK_SECRET
+        from:
+          env: PAYMENT_LINK_SECRET
+      - name: WEBHOOK_ENCRYPTION_KEY
+        from:
+          env: WEBHOOK_ENCRYPTION_KEY
+      - name: EINVOICE_CREDENTIALS_KEYS
+        from:
+          env: NOLVI_API__EINVOICE_CREDENTIALS_KEYS
+      - name: STRIPE_SECRET_KEY
+        value: sk_test_xxx
+      - name: SIGNING_P12_PATH
+        value: /run/secrets/nolvi-signing.p12
+      - name: SIGNING_P12_PASSPHRASE
+        from:
+          env: SIGNING_PASSPHRASE
+      - name: FACTURX_URL
+        value: http://nolvi-facturx:8000
+      - name: STORAGE_DRIVER
+        value: local
+      - name: STORAGE_LOCAL_DIR
+        value: /var/lib/nolvi/storage
+      - name: SIGNUP_MODE
+        value: closed
+      - name: SMTP_PORT
+        value: "587"
+      - name: SMTP_SECURE
+        value: "false"
+    volumes:
+      - nolvi-storage:/var/lib/nolvi/storage
+      - nolvi-signing:/run/secrets:ro
+  nolvi-facturx:
+    preset: service
+    image:
+      repository: nolvi-facturx
+      tag: latest
+      build_config:
+        context: ./nolvi-facturx
+        push: server
+    port: "8080"
+  nolvi-web:
+    preset: service
+    image:
+      repository: nolvi-web
+      tag: latest
+      build_config:
+        context: ./nolvi-web
+        push: server
+    port: "8080"
+  nolvi-portal:
+    preset: service
+    image:
+      repository: nolvi-portal
+      tag: latest
+      build_config:
+        context: ./nolvi-portal
+        push: server
+    port: "8080"
+  nolvi-caddy:
+    image:
+      repository: nolvi-caddy
+      tag: latest
+      build_config:
+        context: ./nolvi-caddy
+        push: server
+    port: "80"
+    domains:
+      - domain: app.example.com

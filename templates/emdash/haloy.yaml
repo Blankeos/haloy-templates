@@ -1,0 +1,21 @@
+name: emdash
+server: localhost
+targets:
+  emdash:
+    health_check_path: /_emdash/api/setup/status
+    image: emdash-emdash
+    port: "4321"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: EMDASH_SITE_URL
+        value: https://app.example.com
+      - name: EMDASH_TRUSTED_PROXY_HEADERS
+        value: x-forwarded-for
+      - name: HOST
+        value: 0.0.0.0
+      - name: PORT
+        value: "4321"
+    volumes:
+      - emdash-emdash-data:/app/data
+      - emdash-emdash-uploads:/app/uploads

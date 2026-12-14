@@ -1,0 +1,19 @@
+name: lidarr
+server: localhost
+targets:
+  lidarr:
+    image: linuxserver/lidarr:3.1.6
+    port: "8686"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: TZ
+        value: Africa/Cairo
+    volumes:
+      - lidarr-config:/config
+      - /path/to/music:/music
+      - /path/to/downloads:/downloads

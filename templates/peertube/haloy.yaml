@@ -1,0 +1,56 @@
+name: peertube
+server: localhost
+targets:
+  peertube:
+    image: chocobozzz/peertube:v8.3.2
+    port: "9000"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PEERTUBE_DB_HOSTNAME
+        value: peertube-postgres
+      - name: PEERTUBE_DB_USERNAME
+        value: peertube
+      - name: PEERTUBE_DB_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: PEERTUBE_DB_SSL
+        value: "false"
+      - name: PEERTUBE_WEBSERVER_HOSTNAME
+        value: app.example.com
+      - name: PEERTUBE_WEBSERVER_HTTPS
+        value: "true"
+      - name: PEERTUBE_WEBSERVER_PORT
+        value: "443"
+      - name: PEERTUBE_REDIS_HOSTNAME
+        value: peertube-redis
+      - name: PEERTUBE_ADMIN_EMAIL
+        value: admin@app.example.com
+      - name: PEERTUBE_SIGNUP_ENABLED
+        value: "false"
+      - name: PEERTUBE_SECRET
+        from:
+          env: PEERTUBE_SECRET
+    volumes:
+      - peertube-pt-data:/data
+      - peertube-pt-config:/config
+  peertube-postgres:
+    preset: database
+    image: postgres:15-alpine
+    port: "5432"
+    env:
+      - name: POSTGRES_USER
+        value: peertube
+      - name: POSTGRES_PASSWORD
+        from:
+          env: DB_PASSWORD
+      - name: POSTGRES_DB
+        value: peertube
+    volumes:
+      - peertube-pg-data:/var/lib/postgresql/data
+  peertube-redis:
+    preset: database
+    image: redis:7-alpine
+    port: "6379"
+    volumes:
+      - peertube-redis-data:/data

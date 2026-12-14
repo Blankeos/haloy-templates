@@ -1,0 +1,23 @@
+name: siyuan
+server: localhost
+targets:
+  siyuan:
+    image:
+      repository: siyuan
+      tag: latest
+      build_config:
+        context: ./siyuan
+        push: server
+    port: "6806"
+    domains:
+      - domain: app.example.com
+    env:
+      - name: PUID
+        value: "1000"
+      - name: PGID
+        value: "1000"
+      - name: ACCESS_AUTH_CODE
+        from:
+          env: ACCESS_AUTH_CODE
+    volumes:
+      - siyuan-siyuan-workspace:/siyuan/workspace
